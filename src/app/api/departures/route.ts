@@ -1,3 +1,4 @@
+import { saveError } from "@/lib/save-error";
 import { creditFor } from "@/lib/credit";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -33,10 +34,16 @@ export async function POST(req: Request) {
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 400 });
   }
-  const row = await prisma.$transaction(async tx => {
-    const row = await tx.departure.create({ data });
-    await writeAudit(tx, { creditEmail, actorEmail: user.email, action: "ADDED", row, message: "New trip added" });
-    return row;
-  });
-  return NextResponse.json(toClient(row), { status: 201 });
+  try {
+    const row = await prisma.$transaction(async tx => {
+      const row = await tx.departure.create({ data });
+      await writeAudit(tx, { creditEmail, actorEmail: user.email, action: "ADDED", row, message: "New trip added" });
+      return row;
+    });
+    return NextResponse.json(toClient(row), { status: 201 });
+  } catch (err) {
+    const { error, status } = saveError(err);
+    console.error("Departure save", error);
+    return NextResponse.json({ error }, { status });
+  }
 }
