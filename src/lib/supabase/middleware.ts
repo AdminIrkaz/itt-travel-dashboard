@@ -5,9 +5,37 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
+  const supabaseUrl =
+    process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const supabaseKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY;
+
+  // Fail closed without crashing: with no Supabase config nobody can be
+  // authenticated, so only login/public assets/API are reachable.
+  if (!supabaseUrl || !supabaseKey) {
+    const p = request.nextUrl.pathname;
+    const open =
+      p.startsWith("/login") ||
+      p.startsWith("/auth") ||
+      p.startsWith("/api") ||
+      p.startsWith("/_next") ||
+      p === "/favicon.ico" ||
+      p === "/manifest.webmanifest" ||
+      p === "/sw.js" ||
+      p.startsWith("/dashboard.js") ||
+      /\.(?:svg|png|jpg|jpeg|gif|webp|ico)$/.test(p);
+    if (open) return response;
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    return NextResponse.redirect(url);
+  }
+
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    supabaseUrl,
+    supabaseKey,
     {
       cookies: {
         getAll() {
