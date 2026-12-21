@@ -43,7 +43,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     }
     const row = await prisma.$transaction(async tx => {
       const row = await tx.departure.update({ where: { id, updatedAt: existing.updatedAt, deletedAt: null }, data });
-      await writeAudit(tx, { creditEmail, actorEmail: user.email, action: "UPDATED", row, message });
+      await writeAudit(tx, { creditEmail, room: body.roomType, previous: existing, actorEmail: user.email, action: "UPDATED", row, message });
       return row;
     });
     return NextResponse.json(toClient(row));

@@ -37,7 +37,7 @@ export async function POST(req: Request) {
   try {
     const row = await prisma.$transaction(async tx => {
       const row = await tx.departure.create({ data });
-      await writeAudit(tx, { creditEmail, actorEmail: user.email, action: "ADDED", row, message: "New trip added" });
+      await writeAudit(tx, { creditEmail, room: body.roomType, actorEmail: user.email, action: "ADDED", row, message: "New trip added" });
       return row;
     });
     return NextResponse.json(toClient(row), { status: 201 });
