@@ -12,7 +12,7 @@ test("reject a return before departure", () => {
 
 test("allow same-day and later returns", () => {
   for (const ret of [trip.departure, "2028-03-02"]) {
-    assert.equal(parseBody({ ...trip, ret }).returnDate.toISOString(), ret + "T00:00:00.000Z");
+    assert.equal(parseBody({ ...trip, ret }).returnDate?.toISOString(), ret + "T00:00:00.000Z");
   }
 });
 
