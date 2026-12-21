@@ -8,7 +8,6 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname === "/dashboard.js") return;
   if (/^\/(api|auth|login|reset-password)/.test(url.pathname)) return; // always network
   const isStatic = url.pathname.startsWith("/_next/static") ||
     /\.(?:png|svg|jpg|jpeg|gif|webp|ico|css|js|woff2?|webmanifest)$/.test(url.pathname);
