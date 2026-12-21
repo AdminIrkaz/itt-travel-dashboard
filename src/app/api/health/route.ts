@@ -16,6 +16,7 @@ export async function GET() {
     );
   } catch {
     return NextResponse.json(
+      { ok: false, db: "down", ms: Date.now() - started },
       { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }
