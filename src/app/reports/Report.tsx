@@ -13,12 +13,12 @@ export default function Report({date,data}:{date:string;data:ReturnType<typeof s
       <button>Load report</button></form>
       <button onClick={()=>window.print()}>Print / PDF</button>
     </nav>
-    <aside>Malaysia time · Load again after saving trips. Leads, engaged and calls are optional print fields. Reloading clears them.</aside>
+    <aside>Malaysia time · Load again after saving trips. Leads and calls are optional print fields. Reloading clears them.</aside>
     <article>
       <img src="/irkaz-logo.png" alt="Irkaz Travel & Tours"/>
       <h1>Umrah Sales Update</h1>
       <h2><time>{format(date,"short")}</time></h2>
-      {["Total Leads Ads","Total Engaged","Total Calls"].map(label=>
+      {["Total Leads Ads","Total Calls"].map(label=>
         <label key={label}>{label}<input type="number" min="0" placeholder="—" aria-label={label}/></label>)}
       <section><strong>Deposit</strong><b>{data.total} Pax</b></section>
       {!!data.incomplete && <p>Partial total · {data.incomplete} earlier sales updates lack recorded quantities.</p>}
