@@ -14,9 +14,8 @@ export async function GET() {
       { ok: true, db: "up", ms: Date.now() - started },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { ok: false, db: "down", error: String(err) },
       { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }
