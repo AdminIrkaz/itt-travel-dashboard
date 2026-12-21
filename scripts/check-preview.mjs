@@ -25,10 +25,12 @@ async function checkDates() {
   }
 }
 
-if (process.env.VERCEL_ENV === "preview" &&
-    process.env.VERCEL_GIT_COMMIT_REF === "feature/departure-validation") {
-  checkDates().catch(() => {
-    console.error("Preview database or return-date check failed.");
-    process.exitCode = 1;
-  });
+if (process.env.VERCEL_ENV !== "preview") {
+  throw new Error("Run this check in Vercel Preview only.");
+}
+try {
+  await checkDates();
+} catch (error) {
+  console.error("Preview database or return-date check failed.", error.code || error.name);
+  process.exitCode = 1;
 }
