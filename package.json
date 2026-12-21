@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "test": "node --test scripts/*.test.mjs",
+    "test:preview": "node scripts/check-preview.mjs",
+    "build": "npm test && prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
     "postinstall": "prisma generate",

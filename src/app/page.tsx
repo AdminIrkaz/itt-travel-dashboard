@@ -1,3 +1,4 @@
+import { staffEmails } from "@/lib/credit";
 import { redirect } from "next/navigation";
 import Script from "next/script";
 import { getUser } from "@/lib/auth";
@@ -10,9 +11,9 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
   return (
     <>
-      <div id="authInfo" data-email={user.email} style={{ display: "none" }} />
+      <div id="authInfo" data-email={user.email} data-staff={JSON.stringify(staffEmails(user.email))} style={{ display: "none" }} />
       <div dangerouslySetInnerHTML={{ __html: MARKUP }} />
-      <Script src="/dashboard.js" strategy="afterInteractive" />
+      <Script src="/dashboard.js?v=reports1" strategy="afterInteractive" />
     </>
   );
 }
