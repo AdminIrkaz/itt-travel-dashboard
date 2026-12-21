@@ -1,3 +1,4 @@
+import { creditFor } from "@/lib/credit";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUser } from "@/lib/auth";
@@ -17,9 +18,10 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const id = parseId((await params).id);
   if (id === null) return NextResponse.json({ error: "Bad id" }, { status: 400 });
 
-  let data;
+  let data, body;
   try {
-    data = parseBody(await req.json());
+    body = await req.json();
+    data = parseBody(body);
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 400 });
   }
@@ -31,8 +33,17 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     existing as unknown as Record<string, unknown>,
     data as unknown as Record<string, unknown>
   );
-  const row = await prisma.departure.update({ where: { id }, data });
-  await writeAudit(prisma, { actorEmail: user.email, action: "UPDATED", row, message });
+  let creditEmail;
+  try {
+    creditEmail = creditFor(data, existing, body.creditEmail, user.email);
+  } catch (e) {
+    return NextResponse.json({ error: (e as Error).message }, { status: 400 });
+  }
+  const row = await prisma.$transaction(async tx => {
+    const row = await tx.departure.update({ where: { id, updatedAt: existing.updatedAt, deletedAt: null }, data });
+    await writeAudit(tx, { creditEmail, actorEmail: user.email, action: "UPDATED", row, message });
+    return row;
+  });
   return NextResponse.json(toClient(row));
 }
 

@@ -4,7 +4,7 @@ type Tx = PrismaClient | Parameters<Parameters<PrismaClient["$transaction"]>[0]>
 
 export async function writeAudit(
   db: Tx,
-  opts: { actorEmail: string; action: string; row: Departure; message: string }
+  opts: { actorEmail: string; action: string; row: Departure; message: string; creditEmail?: string | null }
 ) {
   const { actorEmail, action, row, message } = opts;
   await db.auditLog.create({
@@ -16,7 +16,8 @@ export async function writeAudit(
         departure: new Date(row.departureDate).toISOString().slice(0, 10),
         pkg: row.package,
         sector: row.sector,
-        message,
+        ...(opts.creditEmail ? { creditEmail: opts.creditEmail } : {}),
+        message: opts.creditEmail ? message + " · Achieved credit: " + opts.creditEmail : message,
       },
     },
   });
