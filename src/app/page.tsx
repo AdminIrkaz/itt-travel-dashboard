@@ -17,7 +17,7 @@ export default async function DashboardPage() {
       <div id="authInfo" data-email={user.email} data-staff={JSON.stringify(staffEmails(user.email))} style={{ display: "none" }} />
       <div dangerouslySetInnerHTML={{ __html: MARKUP }} />
       <SalesMetrics/>
-      <Script src="/dashboard.js?v=metrics1" strategy="afterInteractive" />
+      <Script src="/dashboard.js?v=a4-v1" strategy="afterInteractive" />
     </div>
   );
 }
