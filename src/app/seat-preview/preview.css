@@ -10,7 +10,7 @@
 .seat .numbers{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 12px;color:#61746f}
 .seat .numbers strong{display:block;font-size:30px;color:#06583d}.seat .numbers div:nth-child(3) strong{color:#ac720c}
 .seat .meter{height:12px;border-radius:6px;overflow:hidden;gap:0;background:#e9efee;margin-bottom:6px}.seat i{height:100%;background:#00855e}.seat i+i{background:#e8b445}
-.seat table{width:100%;margin-top:16px;border-collapse:collapse}.seat :is(td,th){text-align:right;padding:9px 0;border-bottom:1px solid #eef1ed}.seat :is(td,th):first-child{text-align:left}
+.seat table{min-width:0;width:100%;margin-top:16px;border-collapse:collapse}.seat :is(td,th){text-align:right;padding:9px 0;border-bottom:1px solid #eef1ed}.seat :is(td,th):first-child{text-align:left}
 .seat .grid form{display:grid;margin:14px 0}.seat label>*{display:block;width:100%;margin-top:4px}.seat small{color:#637770}
 .seat article{border-top:1px solid #e4eae8;padding:14px 0;margin-top:12px}.seat article input{width:120px}.seat [role=status]:not(:empty){margin:16px 0;color:#00543e;font-weight:bold}
 @media(max-width:780px){.seat .grid{grid-template-columns:1fr}.seat{padding:12px;font-size:13px}.seat section{padding:15px}.seat header strong{display:none}.seat .numbers{font-size:12px;gap:5px}.seat nav button{flex:1}}
