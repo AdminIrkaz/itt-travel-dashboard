@@ -1,0 +1,21 @@
+import React from "react";
+import "./crm.css";
+
+const links = [
+  ["dashboard","Departures","M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"],
+  ["reports","Sales report","M3 3v18h18 M8 16v-5 M13 16V5 M18 16V8"],
+  ["deleted","Deleted trips","M3 6h18 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7"],
+  ["audit","Audit trail","M3 4v6h6 M3 10a9 9 0 1 1 1 7 M12 7v5l3 2"]
+];
+
+export default function Sidebar({email,report=false}:{email:string;report?:boolean}) {
+  return <aside className="crmSide">
+    <header><img src="/irkaz-logo.png" alt=""/><div>Irkaz Travel<small>Sales CRM</small></div></header>
+    <nav aria-label="Sales workspace">{links.map(([key,label,path])=>
+      <a key={key} data-view={key} href={key==="reports"?"/reports":"/#"+key}
+        aria-current={key===(report?"reports":"dashboard")?"page":undefined}>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d={path}/></svg>{label}
+      </a>)}</nav>
+    <form action="/auth/signout" method="post"><small>{email}</small><button>Sign out</button></form>
+  </aside>;
+}

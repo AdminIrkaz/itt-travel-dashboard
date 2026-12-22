@@ -1,3 +1,5 @@
+import SalesMetrics from "./SalesMetrics";
+import Sidebar from "./Sidebar";
 import { staffEmails } from "@/lib/credit";
 import { redirect } from "next/navigation";
 import Script from "next/script";
@@ -10,10 +12,12 @@ export default async function DashboardPage() {
   const user = await getUser();
   if (!user) redirect("/login");
   return (
-    <>
+    <div className="crm">
+      <Sidebar email={user.email}/>
       <div id="authInfo" data-email={user.email} data-staff={JSON.stringify(staffEmails(user.email))} style={{ display: "none" }} />
       <div dangerouslySetInnerHTML={{ __html: MARKUP }} />
-      <Script src="/dashboard.js?v=reports1" strategy="afterInteractive" />
-    </>
+      <SalesMetrics/>
+      <Script src="/dashboard.js?v=metrics1" strategy="afterInteractive" />
+    </div>
   );
 }

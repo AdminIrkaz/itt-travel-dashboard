@@ -13,17 +13,30 @@ export function reportRange(date: string) {
   return {gte:start, lt:new Date(+start + 86400000)};
 }
 
-export function summary(rows: {id:number; detail:unknown}[]) {
-  let incomplete = 0;
-  const entries = rows.flatMap(({id,detail}) => {
+type Entry = {
+  id:number; email:string; name:string; pax:number; departure:string;
+  pkg:string; room:string; sector:string; departureId:number|null;
+};
+export function summary(rows: {id:number; departureId?:number|null; detail:unknown}[]) {
+  const groups = new Map<string,Entry>();
+  const missing:string[] = [];
+  for (const {id,departureId,detail} of rows) {
     const d = detail as Record<string,unknown> | null;
-    if (typeof d?.creditEmail !== "string") return [];
+    if (typeof d?.creditEmail !== "string") continue;
+    const email = d.creditEmail.trim().toLowerCase();
     if (typeof d.pax !== "number" || !Number.isSafeInteger(d.pax) || d.pax <= 0) {
-      incomplete++;
-      return [];
+      missing.push(email);
+      continue;
     }
-    const name = d.creditEmail.split("@")[0].split(/[._-]+/).map(s=>s.charAt(0).toUpperCase()+s.slice(1)).join(" ");
-    return [{id,name,pax:d.pax,departure:String(d.departure),pkg:String(d.pkg),room:String(d.roomType || "")}];
-  });
-  return {entries,incomplete,total:entries.reduce((n,e)=>n+e.pax,0)};
+    const key = JSON.stringify([email,departureId ?? "record-"+id]);
+    const previous = groups.get(key);
+    const name = email.split("@")[0].split(/[._-]+/).map(s=>s.charAt(0).toUpperCase()+s.slice(1)).join(" ");
+    const room = String(d.roomType || "");
+    groups.set(key,{id,email,name,departureId:departureId??null,pax:(previous?.pax??0)+d.pax,
+      departure:String(d.departure),pkg:String(d.pkg),sector:String(d.sector||""),
+      room:previous && previous.room!==room ? "Mixed rooms" : room});
+  }
+  const entries = Array.from(groups.values()).sort((a,b)=>a.email.localeCompare(b.email)||
+    a.departure.localeCompare(b.departure)||a.id-b.id);
+  return {entries,missing,incomplete:missing.length,total:entries.reduce((n,e)=>n+e.pax,0)};
 }
