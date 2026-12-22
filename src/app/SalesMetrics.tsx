@@ -1,5 +1,7 @@
 "use client";
 
+import PngButton from "./PngButton";
+import {dashboardReport} from "@/lib/a4";
 import React, {useEffect, useState} from "react";
 import {createPortal} from "react-dom";
 import {salesMetrics, type Cabin} from "@/lib/metrics";
@@ -18,7 +20,13 @@ export function MetricsCard({rows}:{rows:ClientRow[]}) {
     [balance<0?"Above target":"Seats remaining",Math.abs(balance),"M4 4v10h16V4M4 10h16M6 14v6m12-6v6"],
     ["Below 50%",watch,"M12 3L2 21h20zM12 10v4m0 3v1"]
   ] as const;
+  const targetNode=typeof document==="undefined"?null:document.getElementById("dashboardPng");
   return <section className="salesMetrics" aria-label="Departure sales metrics">
+    {targetNode&&createPortal(<PngButton build={()=>{
+      const filters=["yearFilter","statusFilter","search"].map(id=>
+        (document.getElementById(id) as HTMLInputElement).value).filter(v=>v && v!=="all");
+      return dashboardReport(rows,cabin,filters.join(" · "));
+    }}/>,targetNode)}
     <div className="metricSummary">
       <header><h2>Sales overview</h2>
         <div role="group" aria-label="Seat category">

@@ -1,3 +1,6 @@
+import type {Daily} from "@/lib/daily";
+import {Prisma} from "@prisma/client";
+import {displayName} from "@/lib/profile";
 import {redirect} from "next/navigation";
 import {getUser} from "@/lib/auth";
 import {prisma} from "@/lib/prisma";
@@ -22,7 +25,27 @@ export default async function Reports({searchParams}:{searchParams:Promise<{date
       detail:{path:["creditEmail"],string_contains:"@"}},
     select:{id:true,departureId:true,detail:true},orderBy:{id:"asc"}
   });
+  // Most recent correction wins per local day and salesperson.
+  const daily=await prisma.$queryRaw<Daily[]>`
+    SELECT DISTINCT ON (lower("actorEmail"), detail->>'day')
+      lower("actorEmail") AS email, detail->>'day' AS day,
+      (detail->>'leads')::int AS leads, (detail->>'calls')::int AS calls
+    FROM "AuditLog"
+    WHERE action='DAILY_LEADS' AND detail->>'day' BETWEEN ${date} AND ${end}
+    ORDER BY lower("actorEmail"), detail->>'day', id DESC
+  `;
+  const result=summary(rows);
+  const emails=[...new Set(result.entries.map(e=>e.email))];
+  if(emails.length){
+    // Limit the lookup to credited addresses. Never send account metadata to the browser.
+    const names=await prisma.$queryRaw<{email:string;name:string|null}[]>`
+      SELECT lower(email) AS email, raw_user_meta_data->>'crm_display_name' AS name
+      FROM auth.users WHERE lower(email) IN (${Prisma.join(emails)}) AND deleted_at IS NULL
+    `;
+    const byEmail=new Map(names.map(row=>[row.email,displayName(row.name)]));
+    for(const entry of result.entries) entry.name=byEmail.get(entry.email)||entry.name;
+  }
   return <div className="crm"><Sidebar email={user.email} report/>
-    <Report key={date+end} date={date} end={end} data={summary(rows)}/>
+    <Report daily={daily} owner={user.email.toLowerCase()} today={today} key={date+end} date={date} end={end} data={result}/>
   </div>;
 }

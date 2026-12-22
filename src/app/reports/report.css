@@ -29,3 +29,11 @@
 .staffSales b,.tripLine>strong{color:var(--blue)}
 @media(max-width:550px){.salesReport{padding-top:16px}.salesReport form label{min-width:120px}.salesReport form label:last-of-type{flex-basis:60%}.salesReport img{width:54px}.staffSales header,.salesReport .tripLine{gap:8px;padding:12px}.staffSales header{font-size:15px}}
 @media print{.salesReport>header,.salesReport form,.salesReport section:first-of-type p{display:none}.salesReport,.salesReport article{padding:0;margin:0;border:none;box-shadow:none;print-color-adjust:exact}.staffSales{overflow:visible}}
+.reportTools{display:flex;flex-wrap:wrap;gap:8px}
+.salesReport .reportTools button:last-child{color:var(--blue);background:white;border:1px solid var(--line)}
+@page{size:A4 portrait;margin:12mm}
+@media print{.salesReport article,.salesReport{max-width:none}.salesReport input{appearance:textfield}.salesReport .deposit{break-inside:avoid}}
+.dailyEditor,.reportFigures>div>div{background:#edf5f0;padding:14px 18px;border-radius:12px;flex:1}
+.dailyEditor{margin-top:16px}.dailyEditor summary{cursor:pointer;color:var(--blue);font-weight:650}
+.dailyEditor p{flex-basis:100%}.reportFigures strong{display:block;font-size:22px}.reportFigures p{overflow-wrap:anywhere}
+@media print{.dailyEditor{display:none}}

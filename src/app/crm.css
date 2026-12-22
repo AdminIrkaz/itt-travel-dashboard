@@ -30,3 +30,4 @@
 .crmSide a{padding:7px 1px;flex-direction:column;gap:4px;font-size:11px;text-align:center}
 .crmSide a[aria-current]{box-shadow:inset 0 -2px #e7be5d}.crm .shell{padding-top:16px}}
 @media print{.crmSide{display:none}.crm{padding:0;background:white}}
+@media(max-width:850px){.crmSide nav{grid-template-columns:repeat(5,minmax(0,1fr))}.crmSide a{min-width:0;font-size:clamp(10px,2.5vw,12px)}}
