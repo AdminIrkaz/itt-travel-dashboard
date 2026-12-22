@@ -1,23 +1,31 @@
-.salesReport{--pine:#005337;--gold:linear-gradient(110deg,#aa750d,#e2b83e,#ad790d);max-width:704px;margin:24px auto;padding:0 12px;color:#004632;font:600 15px/1.3 Arial,sans-serif}
-.salesReport nav,.salesReport form{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.salesReport nav>*{margin:auto}.salesReport a{color:var(--pine);text-decoration:none}
-.salesReport nav button,.salesReport nav input{padding:10px;border:1px solid #bbcdc6;border-radius:9px;background:white;color:inherit}
-.salesReport nav>button{background:var(--pine);color:white}
-.salesReport aside,.salesReport p{text-align:center;font-size:14px;font-weight:400;margin:16px auto;max-width:52ch}
-.salesReport article{background:radial-gradient(ellipse 55% 220px at top,white 52%,transparent),repeating-linear-gradient(45deg,transparent 0 56px,#cfa53d20 56px 58px) top/100% 165px no-repeat,repeating-linear-gradient(-45deg,transparent 0 56px,#cfa53d20 56px 58px) top/100% 165px no-repeat,#fffefa;box-shadow:0 8px 32px #00332116;padding:3% 6% 0;overflow:hidden;container-type:inline-size}
-.salesReport img{width:28%;display:block;margin:0 auto 3%;mix-blend-mode:multiply}
-.salesReport h1,.salesReport section,.salesReport label,.salesReport time{background:var(--pine);color:white;font-weight:800;text-align:center}
-.salesReport h1{font-size:8cqw;margin:0;padding:3%;border: .65cqw solid #c89521;border-radius:7cqw}
-.salesReport h2{display:flex;align-items:center;gap:3%;margin:3% 6%;font-size:5cqw}
-.salesReport h2:before,.salesReport h2:after{content:"";flex:1;height:1px;background:#c89521}
-.salesReport time{background:var(--gold);padding:1% 6%;border-radius:8cqw}
-.salesReport label,.salesReport section{display:flex;align-items:center;justify-content:space-between;font-size:5cqw;border-radius:3cqw;overflow:hidden;margin:1.6% 0;padding-left:6%;border:2px solid var(--pine)}
-.salesReport label input{width:42%;border:0;text-align:center;font:bold 6cqw Arial;padding:1.5%;color:var(--pine);background:white;appearance:textfield}
-.salesReport section{margin:4% 0;padding-left:14%;font-size:7cqw;border:0}
-.salesReport section b{background:var(--gold);clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);width:54%;padding:2% 0 2% 4%}
-.salesReport .sale{display:flex;align-items:center;gap:5%;padding:4% 5%;margin:3% 0;border:.5cqw solid #d0a12c;background:#fafbf3;border-radius:12cqw;font-size:5cqw;break-inside:avoid}
-.salesReport .sale strong{font-size:6cqw}
-.salesReport .sale div{padding-left:5%;border-left:2px solid #d0a12c;overflow-wrap:anywhere;min-width:0}
-.salesReport span{background:#119b26;color:white;border-radius:2cqw;font-size:8cqw;text-align:center;flex:0 0 11cqw}
-.salesReport footer{height:10cqw;margin:1% -8% 0;background:linear-gradient(155deg,#00412f,#006141);border-top:1cqw solid #ce9f30;clip-path:polygon(0 0,15% 15%,50% 92%,85% 15%,100% 0,100% 100%,0 100%)}
-@media print{body{background:white}.salesReport{max-width:155mm;margin:auto;print-color-adjust:exact}.salesReport nav,.salesReport aside{display:none}.salesReport article{box-shadow:none}}
+.salesReport{max-width:1050px;margin:auto;padding:32px clamp(14px,3vw,46px)}
+.salesReport :is(h1,h2,p){margin:0}
+.salesReport header,.salesReport form,.salesReport .deposit,.salesReport .tripLine{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.salesReport>header,.salesReport form{flex-wrap:wrap}
+.salesReport p,.salesReport small{color:var(--muted);font-size:13px;font-weight:450;display:block}
+.salesReport form,.salesReport article{background:white;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow);margin-top:22px}
+.salesReport form{padding:18px;align-items:flex-end}
+.salesReport label{display:grid;gap:5px;font-weight:600;font-size:13px;min-width:0;flex:1}
+.salesReport form label{min-width:145px}
+.salesReport form label:last-of-type{flex:1.5}
+.salesReport :is(button,input,select){padding:0 12px;height:41px;font:inherit;font-size:14px;background:white;color:inherit;border:1px solid #cfdcd6;border-radius:9px;min-width:0}
+.salesReport button{background:var(--blue);color:white;border:none;font-weight:600}
+.salesReport button:hover{background:#004b36}
+.salesReport a{color:var(--blue);padding:10px}
+.salesReport article{max-width:790px;margin:22px auto;padding:clamp(16px,4vw,42px);border-top:4px solid #c9982c}
+.salesReport article>header{justify-content:flex-start;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px;color:var(--muted)}
+.salesReport h2{font-size:var(--title);color:#004c38;letter-spacing:-.035em}
+.salesReport img{width:74px}
+.salesReport section:first-of-type>div{display:flex;gap:16px}
+.salesReport article p{margin:8px 0}
+.salesReport .deposit{background:linear-gradient(115deg,#005337 56%,#946705 56%,#b08218);color:white;padding:16px 6%;margin:22px 0;border-radius:14px;font-size:21px;font-weight:700}
+.salesReport .deposit b{font-size:var(--title)}
+.salesReport .deposit small{color:#e2f4e8}
+.staffSales{margin-top:16px;border:1px solid #dec792;border-radius:14px;overflow:hidden}
+.staffSales header{background:#fafaf3;font-size:17px;font-weight:700;padding:15px 18px;break-after:avoid}
+.staffSales header div,.tripLine div{flex:1;overflow-wrap:anywhere;min-width:0}
+.staffSales i{background:#108450;color:white;border-radius:9px;text-align:center;width:32px;line-height:32px;font-style:normal}
+.salesReport .tripLine{padding:13px 18px;border-top:1px solid var(--line);break-inside:avoid}
+.staffSales b,.tripLine>strong{color:var(--blue)}
+@media(max-width:550px){.salesReport{padding-top:16px}.salesReport form label{min-width:120px}.salesReport form label:last-of-type{flex-basis:60%}.salesReport img{width:54px}.staffSales header,.salesReport .tripLine{gap:8px;padding:12px}.staffSales header{font-size:15px}}
+@media print{.salesReport>header,.salesReport form,.salesReport section:first-of-type p{display:none}.salesReport,.salesReport article{padding:0;margin:0;border:none;box-shadow:none;print-color-adjust:exact}.staffSales{overflow:visible}}
