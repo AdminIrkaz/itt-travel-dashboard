@@ -1,3 +1,4 @@
+import SalesMetrics from "./SalesMetrics";
 import Sidebar from "./Sidebar";
 import { staffEmails } from "@/lib/credit";
 import { redirect } from "next/navigation";
@@ -15,7 +16,8 @@ export default async function DashboardPage() {
       <Sidebar email={user.email}/>
       <div id="authInfo" data-email={user.email} data-staff={JSON.stringify(staffEmails(user.email))} style={{ display: "none" }} />
       <div dangerouslySetInnerHTML={{ __html: MARKUP }} />
-      <Script src="/dashboard.js?v=crm1" strategy="afterInteractive" />
+      <SalesMetrics/>
+      <Script src="/dashboard.js?v=metrics1" strategy="afterInteractive" />
     </div>
   );
 }
