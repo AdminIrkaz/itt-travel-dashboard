@@ -1,0 +1,16 @@
+.seat{max-width:1100px;margin:auto;padding:24px;color:#103e35}
+.seat :is(header,aside,nav,.line,article,form,.meter){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seat header{font-size:18px}.seat header select,.seat .line b{margin-left:auto}
+.seat aside{background:#fff4d6;color:#72540a;padding:10px 16px;border-radius:12px;margin:20px 0}.seat aside span,.seat article>div{margin-right:auto}
+.seat :is(button,input,select){background:white;border:1px solid #cedbd7;padding:10px 13px;border-radius:9px;color:inherit;max-width:100%}
+.seat button:hover{border-color:#007751}.seat button:is(.primary,[aria-pressed=true]){background:#00543e;color:white}.seat button:disabled{opacity:.4;cursor:default}
+.seat .grid{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin:20px 0}
+.seat section{border:1px solid #dce6e1;background:white;border-radius:18px;padding:24px;box-shadow:0 5px 16px #16392706}
+.seat h2{font-size:18px;margin:0}.seat b{color:#915811}
+.seat .numbers{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 12px;color:#61746f}
+.seat .numbers strong{display:block;font-size:30px;color:#06583d}.seat .numbers div:nth-child(3) strong{color:#ac720c}
+.seat .meter{height:12px;border-radius:6px;overflow:hidden;gap:0;background:#e9efee;margin-bottom:6px}.seat i{height:100%;background:#00855e}.seat i+i{background:#e8b445}
+.seat table{width:100%;margin-top:16px;border-collapse:collapse}.seat :is(td,th){text-align:right;padding:9px 0;border-bottom:1px solid #eef1ed}.seat :is(td,th):first-child{text-align:left}
+.seat .grid form{display:grid;margin:14px 0}.seat label>*{display:block;width:100%;margin-top:4px}.seat small{color:#637770}
+.seat article{border-top:1px solid #e4eae8;padding:14px 0;margin-top:12px}.seat article input{width:120px}.seat [role=status]:not(:empty){margin:16px 0;color:#00543e;font-weight:bold}
+@media(max-width:780px){.seat .grid{grid-template-columns:1fr}.seat{padding:12px;font-size:13px}.seat section{padding:15px}.seat header strong{display:none}.seat .numbers{font-size:12px;gap:5px}.seat nav button{flex:1}}
