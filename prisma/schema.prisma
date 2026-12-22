@@ -9,6 +9,7 @@ datasource db {
 }
 
 model Departure {
+  branch String?
   id          Int       @id @default(autoincrement())
   departureDate DateTime @db.Date
   returnDate  DateTime? @db.Date
@@ -29,9 +30,11 @@ model Departure {
 
   @@index([departureDate])
   @@index([deletedAt])
+  @@index([branch,deletedAt])
 }
 
 model AuditLog {
+  branch String?
   id          Int      @id @default(autoincrement())
   actorEmail  String
   action      String   // ADDED | UPDATED | REMOVED | RESTORED | PURGED
@@ -40,4 +43,12 @@ model AuditLog {
   createdAt   DateTime @default(now())
 
   @@index([createdAt])
+  @@index([branch,createdAt])
+}
+
+model BranchMember {
+  userId String @id @db.Uuid
+  branch String
+  role String
+  @@index([branch])
 }

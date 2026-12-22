@@ -10,6 +10,7 @@ export async function writeAudit(
   const { actorEmail, action, row, message } = opts;
   await db.auditLog.create({
     data: {
+      branch:row.branch,
       actorEmail,
       action,
       departureId: row.id,

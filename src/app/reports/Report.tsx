@@ -1,4 +1,5 @@
 "use client";
+import {branches,type Branch} from "@/lib/branches";
 import DailyForm from "./DailyForm";
 import {dailyTotal,type Daily} from "@/lib/daily";
 import PngButton from "../PngButton";
@@ -10,7 +11,7 @@ function format(date:string) {
   return new Date(date+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 }
 
-export default function Report({date,end,data,daily,owner,today}:{daily:Daily[];owner:string;today:string;date:string;end:string;data:ReturnType<typeof summary>}) {
+export default function Report({branch,home,date,end,data,daily,owner,today}:{branch:Branch;home:Branch;daily:Daily[];owner:string;today:string;date:string;end:string;data:ReturnType<typeof summary>}) {
 
   const [filter,setFilter]=useState("");
   const [start,setStart]=useState(date);
@@ -27,11 +28,12 @@ export default function Report({date,end,data,daily,owner,today}:{daily:Daily[];
       <p>New passengers credited by sales date · Malaysia time</p></div>
       <div className="reportTools">
         <PngButton build={()=>{
-          return leadsReport(entries,date===end?date:date+" to "+end,leads,calls,missing,filter);
+          return leadsReport(entries,date===end?date:date+" to "+end,leads,calls,missing,branches[branch]+" · "+(filter||"All staff"));
         }}/>
         <button onClick={()=>window.print()}>Print / Save PDF</button>
       </div></header>
     <form>
+      <input type="hidden" name="branch" value={branch}/>
       <label>From<input name="date" required type="date" value={start} onChange={e=>{
         const next=e.target.value;
         if(start===until||until<next) setUntil(next);
@@ -42,13 +44,13 @@ export default function Report({date,end,data,daily,owner,today}:{daily:Daily[];
       <label>Salesperson<select value={filter} onChange={e=>setFilter(e.target.value)}>
         <option value="">All staff</option>{people.map(email=><option key={email}>{email}</option>)}
       </select></label>
-      <a href="/reports">Today</a>
+      <a href={"/reports?branch="+branch}>Today</a>
     </form>
-    {date===end && date<=today && (!filter||filter===owner) &&
-      <DailyForm date={date} own={daily.find(r=>r.email===owner)}/>}
+    {branch===home && date===end && date<=today && (!filter||filter===owner) &&
+      <DailyForm branch={branch} date={date} own={daily.find(r=>r.email===owner)}/>}
     <article>
       <header><img src="/irkaz-logo.png" alt="Irkaz Travel & Tours"/>
-        <div><h2>Leads Report</h2>{format(date)}{date!==end && " – "+format(end)}</div>
+        <div><h2>Leads Report</h2>{branches[branch]} · {format(date)}{date!==end && " – "+format(end)}</div>
       </header>
       <section className="reportFigures">
         <div><div>Total Leads Ads<strong>{leads}</strong></div>

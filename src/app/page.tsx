@@ -1,23 +1,23 @@
 import SalesMetrics from "./SalesMetrics";
 import Sidebar from "./Sidebar";
-import { staffEmails } from "@/lib/credit";
-import { redirect } from "next/navigation";
+import {pageAccess,roster} from "@/lib/access";
+import {branches} from "@/lib/branches";
+
 import Script from "next/script";
-import { getUser } from "@/lib/auth";
+
 import { MARKUP } from "./_markup";
 
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage() {
-  const user = await getUser();
-  if (!user) redirect("/login");
+export default async function DashboardPage({searchParams}:{searchParams:Promise<{branch?:string}>}) {
+  const user=await pageAccess((await searchParams).branch);
   return (
     <div className="crm">
-      <Sidebar email={user.email}/>
-      <div id="authInfo" data-email={user.email} data-staff={JSON.stringify(staffEmails(user.email))} style={{ display: "none" }} />
+      <Sidebar scope={user} email={user.email}/>
+      <div id="authInfo" data-branch={user.branch} data-label={branches[user.branch]} data-role={user.role} data-email={user.email} data-staff={JSON.stringify(await roster(user))} style={{ display: "none" }} />
       <div dangerouslySetInnerHTML={{ __html: MARKUP }} />
       <SalesMetrics/>
-      <Script src="/dashboard.js?v=a4-v1" strategy="afterInteractive" />
+      <Script src="/dashboard.js?v=branch1" strategy="afterInteractive" />
     </div>
   );
 }

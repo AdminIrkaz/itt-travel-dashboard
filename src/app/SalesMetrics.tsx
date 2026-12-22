@@ -25,7 +25,7 @@ export function MetricsCard({rows}:{rows:ClientRow[]}) {
     {targetNode&&createPortal(<PngButton build={()=>{
       const filters=["yearFilter","statusFilter","search"].map(id=>
         (document.getElementById(id) as HTMLInputElement).value).filter(v=>v && v!=="all");
-      return dashboardReport(rows,cabin,filters.join(" · "));
+      return dashboardReport(rows,cabin,[document.getElementById("authInfo")?.dataset.label,...filters].filter(Boolean).join(" · "));
     }}/>,targetNode)}
     <div className="metricSummary">
       <header><h2>Sales overview</h2>

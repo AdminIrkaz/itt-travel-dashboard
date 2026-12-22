@@ -15,7 +15,7 @@ function check(name: string, cond: boolean) {
 async function main() {
   const data = parseBody({ departure: "2099-01-01", ret: "2099-01-10", pkg: "12D10N",
     sector: "e2e-jeddah", flight: "mh", status: "CONFIRM", te: "30", tb: "0", tf: "0", ae: "12", ab: "0", af: "0" });
-  const created = await prisma.departure.create({ data });
+  const created = await prisma.departure.create({ data:{...data,branch:"BGS"} });
   await writeAudit(prisma, { actorEmail: "e2e@test", action: "ADDED", row: created, message: "New trip added" });
   check("create persists a row", !!created.id);
   check("sector upper-cased", created.sector === "E2E-JEDDAH");

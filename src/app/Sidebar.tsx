@@ -1,3 +1,4 @@
+import {branches,codes,type Scope} from "@/lib/branches";
 import React from "react";
 import "./crm.css";
 
@@ -9,12 +10,20 @@ const links = [
   ["audit","Audit trail","M3 4v6h6 M3 10a9 9 0 1 1 1 7 M12 7v5l3 2"]
 ];
 
-export default function Sidebar({email,profile=false,report=false}:{email:string;profile?:boolean;report?:boolean}) {
+export default function Sidebar({overview=false,scope,email,profile=false,report=false}:{overview?:boolean;scope:Scope;email:string;profile?:boolean;report?:boolean}) {
+  const query="?branch="+scope.branch;
   return <aside className="crmSide">
     <header><img src="/irkaz-logo.png" alt=""/><div>Irkaz Travel<small>Sales CRM</small></div></header>
+    <details className="branchMenu">
+      <summary>{branches[scope.branch]}<small>{scope.role==="HQ"?"HQ · Switch branch":scope.role==="MANAGER"?"Branch manager":"Staff"}</small></summary>
+      {scope.role==="HQ"?<>
+        {codes.map(code=><a key={code} href={(report?"/reports":profile?"/profile":"/")+"?branch="+code}>{branches[code]}</a>)}
+        <a href={"/branches"+query}>Branch overview</a>
+      </>:<small>Contact HQ for a transfer.</small>}
+    </details>
     <nav aria-label="Sales workspace">{links.map(([key,label,path])=>
-      <a key={key} data-view={key} href={key==="profile"?"/profile":key==="reports"?"/reports":"/#"+key}
-        aria-current={key===(profile?"profile":report?"reports":"dashboard")?"page":undefined}>
+      <a key={key} data-view={key} href={key==="profile"?"/profile"+query:key==="reports"?"/reports"+query:"/"+query+"#"+key}
+        aria-current={!overview&&key===(profile?"profile":report?"reports":"dashboard")?"page":undefined}>
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d={path}/></svg>{label}
       </a>)}</nav>
     <form action="/auth/signout" method="post"><small>{email}</small><button>Sign out</button></form>

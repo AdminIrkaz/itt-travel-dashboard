@@ -26,6 +26,7 @@ async function main() {
   const file = join(process.cwd(), "prisma", "seed-data.json");
   const records = JSON.parse(readFileSync(file, "utf-8")) as Seed[];
   const data = records.map((r) => ({
+    branch: "BGS",
     departureDate: new Date(r.departureDate + "T00:00:00Z"),
     returnDate: r.returnDate ? new Date(r.returnDate + "T00:00:00Z") : null,
     package: r.package,

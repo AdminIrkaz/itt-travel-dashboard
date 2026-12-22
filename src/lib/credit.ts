@@ -7,10 +7,10 @@ export function staffEmails(actor: string) {
   return emails.length ? [...new Set(emails)].sort() : [actor.toLowerCase()];
 }
 
-export function creditFor(next: Counts, previous: Counts | null, selected: unknown, actor: string) {
+export function creditFor(next: Counts, previous: Counts | null, selected: unknown, actor: string, allowed=staffEmails(actor)) {
   const fields = ["achievedE", "achievedB", "achievedFIT"] as const;
   if (!fields.some(k => next[k] > (previous?.[k] ?? 0))) return null;
-  if (typeof selected !== "string" || !staffEmails(actor).includes(selected)) {
+  if (typeof selected !== "string" || !allowed.includes(selected)) {
     throw new Error("Select a staff email for the Achieved increase.");
   }
   return selected;
