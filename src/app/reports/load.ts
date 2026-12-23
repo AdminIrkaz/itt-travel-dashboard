@@ -1,10 +1,11 @@
 import "server-only";
+import {personalReport} from "@/lib/management";
 import {Prisma} from "@prisma/client";
 import {displayName} from "@/lib/profile";
 import {prisma} from "@/lib/prisma";
 import {reportRange, summary} from "@/lib/report";
 import {combine} from "@/lib/assignments";
-export async function loadReport(date:string,end:string){
+export async function loadReport(date:string,end:string,owner?:string){
   const from = reportRange(date), to = reportRange(end);
   if (!from || !to || date>end) throw Error("Invalid date range");
   const rows = await prisma.auditLog.findMany({
@@ -17,9 +18,10 @@ export async function loadReport(date:string,end:string){
     WHERE action IN ('DAILY_LEADS','LEADS_IMPORT')
       AND detail->>'day' BETWEEN ${date} AND ${end} ORDER BY id ASC
   `;
-  const daily=combine(events);
+  const totals=combine(events);
   const labels:Record<string,string>={};
-  const result=summary(rows);
+  const sales=summary(rows);
+  const {daily,result}=owner?personalReport(totals,sales,owner):{daily:totals,result:sales};
   const emails=[...new Set([...result.entries.map(e=>e.email),...result.missing,...daily.map(r=>r.email)])];
   if(emails.length){
     // Limit the lookup to credited addresses. Never send account metadata to the browser.

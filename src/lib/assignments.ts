@@ -31,11 +31,13 @@ export function directory(raw:string){
   }
   return map;
 }
-export function match(counts:Counts,staff:Map<string,string>){
+export function match(counts:Counts,staff:Map<string,string>,allowUnlinked=false){
   if(!Array.isArray(counts)||!counts.length||counts.length>500)throw Error("Invalid totals");
   const out=new Map<string,number>();
   for(const {name,leads} of counts){
-    const email=staff.get(normalize(name));
+    const key=normalize(name);
+    if(!key||key.length>150||key.includes("\0"))throw Error("Invalid recipient");
+    const email=staff.get(key)??(allowUnlinked?"unlinked: "+key.replaceAll("@"," (at) "):"");
     if(!email||!Number.isInteger(leads)||leads<1||leads>100000)throw Error("Check recipient mappings");
     out.set(email,(out.get(email)??0)+leads);
   }

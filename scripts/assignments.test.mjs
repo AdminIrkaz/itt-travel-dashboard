@@ -25,3 +25,18 @@ test("day changes at midnight Malaysia time",()=>{
  assert.equal(malaysiaDay(new Date("2026-12-22T15:59:59Z")),"2026-12-22");
  assert.equal(malaysiaDay(new Date("2026-12-22T16:00:00Z")),"2026-12-23");
 });
+import {canImport,stagingTarget} from "../src/lib/import-access.ts";
+test("staging access is distinct from production and other previews",()=>{
+ const env={VERCEL_ENV:"preview",VERCEL_TARGET_ENV:"staging",VERCEL_GIT_COMMIT_REF:"staging"};
+ assert.ok(stagingTarget(env));
+ assert.equal(canImport("other@example.test",env),false);
+ assert.equal(stagingTarget({...env,VERCEL_ENV:"production"}),false);
+ assert.equal(stagingTarget({...env,VERCEL_GIT_COMMIT_REF:"feature/example"}),false);
+ assert.ok(canImport("Agent@example.test",{LEADS_IMPORTERS:"agent@example.test"}));
+});
+test("unlinked staging recipients are counted without crediting a staff login",()=>{
+ const counts=[{name:"A",leads:3},{name:"B",leads:7}];
+ const map=new Map([["a","staff@example.test"]]);
+ assert.throws(()=>match(counts,map));
+ assert.deepEqual(match(counts,map,true),[{email:"staff@example.test",leads:3},{email:"unlinked: b",leads:7}]);
+});

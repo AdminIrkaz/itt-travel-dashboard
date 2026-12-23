@@ -14,7 +14,7 @@ function format(date:string) {
   return new Date(date+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 }
 
-export default function Report({delivery=false,manager,log,labels,date,end,data:originalData,daily:original,owner:account,today,demo=false,staff,importer}:{delivery?:boolean;manager:boolean;log:boolean;labels:Record<string,string>;demo?:boolean;staff:Record<string,string>|null;importer:string;daily:Daily[];owner:string;today:string;date:string;end:string;data:ReturnType<typeof summary>}) {
+export default function Report({unlinked=false,delivery=false,manager,log,labels,date,end,data:originalData,daily:original,owner:account,today,demo=false,staff,importer}:{unlinked?:boolean;delivery?:boolean;manager:boolean;log:boolean;labels:Record<string,string>;demo?:boolean;staff:Record<string,string>|null;importer:string;daily:Daily[];owner:string;today:string;date:string;end:string;data:ReturnType<typeof summary>}) {
 
   const key="irkaz-assignments-"+today;
   const [events,setEvents]=useState<EventRow[]>([]);
@@ -54,9 +54,9 @@ export default function Report({delivery=false,manager,log,labels,date,end,data:
   people.forEach((email,i)=>names.set(email,reportName(names.get(email),i)));
   if(log)return <main className="salesReport">
     <header><div><h1 className="reportHeading">Staff log</h1><p>{format(today)} · Malaysia time</p></div>
-      {manager&&<a href="/reports">Manager report →</a>}</header>
+      <a href="/reports">{manager?"Manager report":"My leads report"} →</a></header>
     {demo&&<p>Preview · Your CSV stays in this browser.</p>}
-    <DailyForm day={today} staff={staff} importer={imported?.actorEmail||importer} save={save} demo={demo}/>
+    <DailyForm unlinked={unlinked} day={today} staff={staff} importer={imported?.actorEmail||importer} save={save} demo={demo}/>
     {daily.length>0&&<article><h2>Assigned leads</h2>{daily.map(r=><div className="leadRow" key={r.email}>
       <strong>{demo?names.get(r.email):r.email}</strong><span>{r.leads} leads</span></div>)}</article>}
   </main>;
@@ -70,11 +70,11 @@ export default function Report({delivery=false,manager,log,labels,date,end,data:
     missing,names.get(filter)||"");
   return <main className="salesReport">
     <header><div><h1 className="reportHeading">Leads Report</h1>
-      <p>Manager report · Malaysia time</p></div>
+      <p>{manager?"Manager report":"My leads and deposits"} · Malaysia time</p></div>
       <div className="reportTools">
         <a href="/reports?view=log">Staff log</a>
-        <PngButton build={()=>report}/>
-        <ManagerEmail key={filter+date+end+leads+total} demo={!delivery} report={report} date={date} end={end} filter={filter}/>
+        {manager&&<><PngButton build={()=>report}/>
+        <ManagerEmail key={filter+date+end+leads+total} demo={!delivery} report={report} date={date} end={end} filter={filter}/></>}
       </div></header>
     {demo&&<p className="sampleNotice">Sample departures and deposits · {imported?"Imported leads":"Sample leads"} · Email disabled</p>}
     <form onSubmit={e=>{if(demo)e.preventDefault()}}>
@@ -86,9 +86,9 @@ export default function Report({delivery=false,manager,log,labels,date,end,data:
       }}/></label>
       <label>Through<input name="end" required type="date" min={start} value={until} onChange={e=>setUntil(e.target.value)}/></label>
       <button>Apply dates</button></>}
-      <label>Salesperson<select value={filter} onChange={e=>setFilter(e.target.value)}>
+      {manager&&<label>Salesperson<select value={filter} onChange={e=>setFilter(e.target.value)}>
         <option value="">All staff</option>{people.map(email=><option key={email}>{names.get(email)||email}</option>)}
-      </select></label>
+      </select></label>}
       <a href="/reports">Today</a>
     </form>
     <article>
@@ -96,6 +96,7 @@ export default function Report({delivery=false,manager,log,labels,date,end,data:
         <div><h2>Leads Report</h2>{format(date)}{date!==end && " – "+format(end)}</div>
       </header>
       <div className="leadTotal"><span>Total Leads Ads</span><strong>{leads}</strong></div>
+      {!manager&&leads==="—"&&<p>No leads recorded for your account in this period.</p>}
       <div className="deposit"><div>Deposit<small>{trips} {trips===1?"departure":"departures"}</small></div><b>{total} Pax</b></div>
       {!!missing && <p role="status">Partial total · {missing} earlier updates have no recorded quantity.</p>}
       {!entries.length && <p>No itemised sales for these dates. Try a wider date range.</p>}

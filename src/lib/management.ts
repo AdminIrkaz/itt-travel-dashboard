@@ -27,3 +27,12 @@ export function sampleReport(day:string,items?:{name:string;email:string;leads:n
     entries,missing:[] as string[],incomplete:0,total:entries.reduce((n,e)=>n+e.pax,0)
   } satisfies ReturnType<typeof summary>};
 }
+
+export function personalReport(daily:Daily[],sales:ReturnType<typeof summary>,email:string){
+  const own=(address:string)=>address.toLowerCase()===email.toLowerCase();
+  const entries=sales.entries.filter(r=>own(r.email));
+  const missing=sales.missing.filter(own);
+  return {daily:daily.filter(r=>own(r.email)),result:{
+    entries,missing,incomplete:missing.length,total:entries.reduce((n,r)=>n+r.pax,0)
+  }};
+}
