@@ -20,7 +20,7 @@ export async function loadReport(date:string,end:string,owner?:string){
   `;
   const totals=combine(events);
   const labels:Record<string,string>={};
-  const sales=summary(rows);
+  const sales=summary(rows.filter(row=>String((row.detail as {departure?:string}|null)?.departure).startsWith("2027-")));
   const {daily,result}=owner?personalReport(totals,sales,owner):{daily:totals,result:sales};
   const emails=[...new Set([...result.entries.map(e=>e.email),...result.missing,...daily.map(r=>r.email)])];
   if(emails.length){
