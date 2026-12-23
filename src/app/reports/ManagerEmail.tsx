@@ -14,7 +14,7 @@ export default function ManagerEmail({demo,report,date,end,filter}:{demo:boolean
     finally{wait(false)}
   }
   return <div>
-    <button disabled={!report.lines.length||busy} onClick={prepare}>{demo?"Preview manager PDF":"Email manager"}</button>
+    <button disabled={(!report.lines.length&&report.stats[0][1]==="—")||busy} onClick={prepare}>{demo?"Preview manager PDF":"Email manager"}</button>
     {url&&<section className="emailPanel">
       <strong>Irkaz Leads Report · {report.period}</strong>
       <a href={url} target="_blank" rel="noreferrer">Preview PDF attachment</a>

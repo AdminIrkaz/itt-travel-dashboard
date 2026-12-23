@@ -67,7 +67,7 @@ export default function Report({manager,log,labels,date,end,data:originalData,da
   const total=entries.reduce((n,e)=>n+e.pax,0);
   const trips=new Set(entries.map(e=>e.departureId??"row"+e.id)).size;
   const report=leadsReport(entries,(demo?"SAMPLE · ":"")+(date===end?date:date+" to "+end),leads,
-    visible.map(email=>({name:names.get(email)||email,leads:dailyTotal(daily,email).leads})),missing,names.get(filter)||"");
+    missing,names.get(filter)||"");
   return <main className="salesReport">
     <header><div><h1 className="reportHeading">Leads Report</h1>
       <p>Manager report · Malaysia time</p></div>
@@ -95,15 +95,7 @@ export default function Report({manager,log,labels,date,end,data:originalData,da
       <header><img src="/irkaz-logo.png" alt="Irkaz Travel & Tours"/>
         <div><h2>Leads Report</h2>{format(date)}{date!==end && " – "+format(end)}</div>
       </header>
-      <section className="reportFigures">
-        <div><div>Total Leads Ads<strong>{leads}</strong></div>
-</div>
-        <p>{names.get(filter)||"All staff"} · Lead assignments</p>
-      </section>
-      {visible.map(email=>{
-        const totals=dailyTotal(daily,email);
-        return <div key={email} className="leadRow"><strong>{names.get(email)||email}</strong><span>{totals.leads} leads</span></div>
-      })}
+      <div className="leadTotal"><span>Total Leads Ads</span><strong>{leads}</strong></div>
       <div className="deposit"><div>Deposit<small>{trips} {trips===1?"departure":"departures"}</small></div><b>{total} Pax</b></div>
       {!!missing && <p role="status">Partial total · {missing} earlier updates have no recorded quantity.</p>}
       {!entries.length && <p>No itemised sales for these dates. Try a wider date range.</p>}

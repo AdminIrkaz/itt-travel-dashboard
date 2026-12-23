@@ -20,8 +20,11 @@ export async function managerPdf(report:ManagerReport){
     text(report.title,32,780,24,500,true,white);
     text(report.period,32,752,12,530,false,white);
     report.stats.forEach(([label,val],j)=>{
-      text(label,32+j*180,697,11,160);
-      text(val,32+j*180,670,19,160,true);
+      const y=688-j*37;
+      const color=j===0?green:white;
+      page.drawRectangle({x:30,y,width:535,height:33,color:j===0?rgb(.93,.96,.94):green});
+      text(label,46,y+11,13,300,true,color);
+      text(val,549-bold.widthOfTextAtSize(val,16),y+10,16,180,true,color);
     });
     text(report.caption,32,634,11,520,true);
     lines.forEach((line,j)=>{

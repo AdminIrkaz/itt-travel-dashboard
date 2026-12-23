@@ -33,9 +33,9 @@
 .salesReport .reportTools button:last-child{color:var(--blue);background:white;border:1px solid var(--line)}
 @page{size:A4 portrait;margin:12mm}
 @media print{.salesReport article,.salesReport{max-width:none}.salesReport input{appearance:textfield}.salesReport .deposit{break-inside:avoid}}
-.dailyEditor,.reportFigures>div>div{background:#edf5f0;padding:14px 18px;border-radius:12px;flex:1}
+.dailyEditor{background:#edf5f0;padding:14px 18px;border-radius:12px;flex:1}
 .dailyEditor{margin-top:16px}.dailyEditor summary{cursor:pointer;color:var(--blue);font-weight:650}
-.dailyEditor p{flex-basis:100%}.reportFigures strong{display:block;font-size:22px}.reportFigures p{overflow-wrap:anywhere}
+.dailyEditor p{flex-basis:100%}
 @media print{.dailyEditor{display:none}}
 .dailyEditor nav{display:flex;gap:6px;margin-bottom:14px}
 .dailyEditor button[aria-pressed=false]{background:white;color:#00543e}
@@ -45,3 +45,7 @@
 .dailyEditor .leadRow:last-of-type{margin-bottom:15px}
 .dailyEditor,.salesReport form{overflow-wrap:anywhere}
 .emailPanel{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:white;overflow-wrap:anywhere;max-width:320px}.emailPanel a{color:#00543f}.salesReport button:disabled{opacity:.55;cursor:default}.dailyEditor h3{margin:4px 0 12px}
+
+.salesReport .leadTotal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#edf5f0;color:#063d30;padding:16px 6%;border-radius:14px;font-weight:700;font-size:clamp(16px,3vw,21px)}
+.salesReport .leadTotal strong{font-size:var(--title,22px);font-variant-numeric:tabular-nums}
+.salesReport .leadTotal+.deposit{margin-top:12px}

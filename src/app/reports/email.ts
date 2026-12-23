@@ -17,7 +17,7 @@ export async function emailManager(date:string,end:string,filter:string){
   if(!people.length)return "No report data for this selection.";
   const period=date===end?date:date+" to "+end;
   const report=leadsReport(result.entries.filter(e=>!filter||e.email===filter),period,dailyTotal(daily,filter).leads,
-    people.map((email,i)=>({name:reportName(labels[email],i),leads:dailyTotal(daily,email).leads})),result.missing.filter(e=>!filter||e===filter).length,filter?reportName(labels[filter],0):"");
+    result.missing.filter(e=>!filter||e===filter).length,filter?reportName(labels[filter],0):"");
   const content=Buffer.from(await managerPdf(report)).toString("base64");
   const id=createHash("sha256").update(JSON.stringify([to,from,report])).digest("hex");
   const res=await fetch("https://api.resend.com/emails",{method:"POST",
