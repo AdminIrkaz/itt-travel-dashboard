@@ -37,3 +37,10 @@
 .dailyEditor{margin-top:16px}.dailyEditor summary{cursor:pointer;color:var(--blue);font-weight:650}
 .dailyEditor p{flex-basis:100%}.reportFigures strong{display:block;font-size:22px}.reportFigures p{overflow-wrap:anywhere}
 @media print{.dailyEditor{display:none}}
+.dailyEditor nav{display:flex;gap:6px;margin-bottom:14px}
+.dailyEditor button[aria-pressed=false]{background:white;color:#00543e}
+.dailyEditor input[type=file]{padding:9px;width:100%;margin:12px 0}
+.dailyEditor button:disabled{opacity:.5;cursor:default}
+.leadRow{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px 0;border-bottom:1px solid #dae6df;overflow-wrap:anywhere}
+.dailyEditor .leadRow:last-of-type{margin-bottom:15px}
+.dailyEditor,.salesReport form{overflow-wrap:anywhere}

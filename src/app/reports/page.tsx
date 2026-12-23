@@ -1,4 +1,4 @@
-import type {Daily} from "@/lib/daily";
+import {combine,directory,malaysiaDay} from "@/lib/assignments";
 import {Prisma} from "@prisma/client";
 import {displayName} from "@/lib/profile";
 import {redirect} from "next/navigation";
@@ -12,9 +12,14 @@ import "./report.css";
 export const dynamic = "force-dynamic";
 
 export default async function Reports({searchParams}:{searchParams:Promise<{date?:string;end?:string}>}) {
+  const today=malaysiaDay();
+  if(process.env.VERCEL_ENV==="preview"&&process.env.VERCEL_GIT_COMMIT_REF==="feature/leads-import"){
+    return <Report demo daily={[]} owner="agent1@example.test" staff={{}} importer="" today={today} date={today} end={today}
+      data={{entries:[],missing:[],incomplete:0,total:0}}/>;
+  }
   const user = await getUser();
   if (!user) redirect("/login");
-  const today = new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Kuala_Lumpur"}).format(new Date());
+
   const params = await searchParams;
   const date = params.date || today;
   const end = params.end || date;
@@ -25,15 +30,16 @@ export default async function Reports({searchParams}:{searchParams:Promise<{date
       detail:{path:["creditEmail"],string_contains:"@"}},
     select:{id:true,departureId:true,detail:true},orderBy:{id:"asc"}
   });
-  // Most recent correction wins per local day and salesperson.
-  const daily=await prisma.$queryRaw<Daily[]>`
-    SELECT DISTINCT ON (lower("actorEmail"), detail->>'day')
-      lower("actorEmail") AS email, detail->>'day' AS day,
-      (detail->>'leads')::int AS leads, (detail->>'calls')::int AS calls
-    FROM "AuditLog"
-    WHERE action='DAILY_LEADS' AND detail->>'day' BETWEEN ${date} AND ${end}
-    ORDER BY lower("actorEmail"), detail->>'day', id DESC
+  const events=await prisma.$queryRaw<{action:string;actorEmail:string;detail:unknown}[]>`
+    SELECT action,"actorEmail",detail FROM "AuditLog"
+    WHERE action IN ('DAILY_LEADS','DAILY_CALLS','LEADS_IMPORT')
+      AND detail->>'day' BETWEEN ${date} AND ${end} ORDER BY id ASC
   `;
+  const daily=combine(events);
+  const importer=events.find(e=>e.action==="LEADS_IMPORT")?.actorEmail||"";
+  const allowed=process.env.LEADS_IMPORTERS?.toLowerCase().split(",").map(s=>s.trim()).includes(user.email.toLowerCase());
+  let staff=null;
+  if(allowed)try{staff=Object.fromEntries(directory(process.env.LEADS_STAFF_MAP||"{}"))}catch{staff=null}
   const result=summary(rows);
   const emails=[...new Set(result.entries.map(e=>e.email))];
   if(emails.length){
@@ -46,6 +52,6 @@ export default async function Reports({searchParams}:{searchParams:Promise<{date
     for(const entry of result.entries) entry.name=byEmail.get(entry.email)||entry.name;
   }
   return <div className="crm"><Sidebar email={user.email} report/>
-    <Report daily={daily} owner={user.email.toLowerCase()} today={today} key={date+end} date={date} end={end} data={result}/>
+    <Report staff={staff} importer={importer} daily={daily} owner={user.email.toLowerCase()} today={today} key={date+end} date={date} end={end} data={result}/>
   </div>;
 }
