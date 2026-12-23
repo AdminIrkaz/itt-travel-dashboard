@@ -1,5 +1,6 @@
 "use server";
 import {getUser} from "@/lib/auth";
+import {canImport,stagingTarget} from "@/lib/import-access";
 import {prisma} from "@/lib/prisma";
 import {directory,malaysiaDay,match,type Counts} from "@/lib/assignments";
 import {revalidatePath} from "next/cache";
@@ -10,9 +11,9 @@ export async function record(day:string,input:{counts:Counts}){
   if(!user)return "Sign in again.";
   const actorEmail=user.email.toLowerCase();
   if(day!==malaysiaDay())return "Only today’s report can be updated.";
-  if(!process.env.LEADS_IMPORTERS?.toLowerCase().split(",").map(s=>s.trim()).includes(actorEmail))return "Importer access required.";
+  if(!canImport(actorEmail))return "Importer access required.";
   try{
-    const data={action:"LEADS_IMPORT",detail:{day,items:match(input.counts,directory(process.env.LEADS_STAFF_MAP||"{}")),message:"Imported assignments · "+day}};
+    const data={action:"LEADS_IMPORT",detail:{day,items:match(input.counts,directory(process.env.LEADS_STAFF_MAP||"{}"),stagingTarget()),message:"Imported assignments · "+day}};
     const saved=await prisma.$transaction(async tx=>{
         // Serialize the check and append across tabs and server instances.
       await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${"lead-report:"+day}))`;

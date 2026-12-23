@@ -2,14 +2,14 @@
 import {useState} from "react";
 import {normalize,scan,type Counts} from "@/lib/assignments";
 
-export default function DailyForm({day,staff,importer,save,demo}:{
- day:string;staff:Record<string,string>|null;importer:string;
+export default function DailyForm({unlinked,day,staff,importer,save,demo}:{
+ unlinked:boolean;day:string;staff:Record<string,string>|null;importer:string;
  save:(input:{counts:Counts})=>Promise<string>;demo:boolean
 }){
  const [error,show]=useState(""),[busy,setBusy]=useState(false);
  const [batch,setBatch]=useState<ReturnType<typeof scan>>();
  const [loading,read]=useState(false);
- const email=(name:string,i:number)=>staff?.[normalize(name)]??(demo?"agent"+(i+1)+"@example.test":"");
+ const email=(name:string,i:number)=>(staff&&Object.hasOwn(staff,normalize(name))?staff[normalize(name)]:null)??(demo?"agent"+(i+1)+"@example.test":"");
  async function submit(input:Parameters<typeof save>[0]){
    setBusy(true);show("");
    try{const error=await save(input);show(error);if(!error){setBatch(undefined)}}
@@ -32,8 +32,8 @@ export default function DailyForm({day,staff,importer,save,demo}:{
      }}/>
      {batch&&<>
        <h3>{batch.counts.reduce((n,r)=>n+r.leads,0)} assignments · {batch.counts.length} recipients · {batch.skipped} blank</h3>
-       {batch.counts.map(({name,leads},i)=><div className="leadRow" key={name}><span>{name}<small>{email(name,i)||"Unmapped · check deployment settings"}</small></span><b>{leads} leads</b></div>)}
-       <button disabled={busy||batch.counts.some((r,i)=>!email(r.name,i))} onClick={()=>submit({counts:batch.counts})}>Import & lock for {day}</button>
+       {batch.counts.map(({name,leads},i)=><div className="leadRow" key={name}><span>{name}<small>{email(name,i)||(unlinked?"Unlinked · counted under CSV name only":"Unmapped · check deployment settings")}</small></span><b>{leads} leads</b></div>)}
+       <button disabled={busy||!unlinked&&batch.counts.some((r,i)=>!email(r.name,i))} onClick={()=>submit({counts:batch.counts})}>Import & lock for {day}</button>
      </>}
     </div>}
    <p role="status">{busy?"Saving…":error}</p>

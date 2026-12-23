@@ -14,7 +14,7 @@ function format(date:string) {
   return new Date(date+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 }
 
-export default function Report({delivery=false,manager,log,labels,date,end,data:originalData,daily:original,owner:account,today,demo=false,staff,importer}:{delivery?:boolean;manager:boolean;log:boolean;labels:Record<string,string>;demo?:boolean;staff:Record<string,string>|null;importer:string;daily:Daily[];owner:string;today:string;date:string;end:string;data:ReturnType<typeof summary>}) {
+export default function Report({unlinked=false,delivery=false,manager,log,labels,date,end,data:originalData,daily:original,owner:account,today,demo=false,staff,importer}:{unlinked?:boolean;delivery?:boolean;manager:boolean;log:boolean;labels:Record<string,string>;demo?:boolean;staff:Record<string,string>|null;importer:string;daily:Daily[];owner:string;today:string;date:string;end:string;data:ReturnType<typeof summary>}) {
 
   const key="irkaz-assignments-"+today;
   const [events,setEvents]=useState<EventRow[]>([]);
@@ -56,7 +56,7 @@ export default function Report({delivery=false,manager,log,labels,date,end,data:
     <header><div><h1 className="reportHeading">Staff log</h1><p>{format(today)} · Malaysia time</p></div>
       <a href="/reports">{manager?"Manager report":"My leads report"} →</a></header>
     {demo&&<p>Preview · Your CSV stays in this browser.</p>}
-    <DailyForm day={today} staff={staff} importer={imported?.actorEmail||importer} save={save} demo={demo}/>
+    <DailyForm unlinked={unlinked} day={today} staff={staff} importer={imported?.actorEmail||importer} save={save} demo={demo}/>
     {daily.length>0&&<article><h2>Assigned leads</h2>{daily.map(r=><div className="leadRow" key={r.email}>
       <strong>{demo?names.get(r.email):r.email}</strong><span>{r.leads} leads</span></div>)}</article>}
   </main>;
