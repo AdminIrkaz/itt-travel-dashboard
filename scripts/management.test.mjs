@@ -21,3 +21,18 @@ test("sample deposits stay separate from imported lead totals",()=>{
   assert.equal(result.entries.length,3);
   assert.equal(result.total,11);
 });
+
+import {personalReport} from "../src/lib/management.ts";
+test("two staff reports isolate assignments, passenger totals and incomplete credits",()=>{
+  const {daily,result}=sampleReport("2026-12-22");
+  result.missing.push(daily[0].email);
+  for(const [i,expected] of [[0,5],[1,2],[3,0]]){
+    const r=personalReport(daily,result,daily[i].email.toUpperCase());
+    assert.deepEqual(r.daily,[daily[i]]);
+    assert.equal(r.result.total,expected);
+    assert.equal(r.result.incomplete,i===0?1:0);
+    assert.ok(r.result.entries.every(e=>e.email===daily[i].email));
+  }
+  const empty=personalReport(daily,result,"new@example.test");
+  assert.equal(empty.daily.length+empty.result.entries.length+empty.result.incomplete,0);
+});
