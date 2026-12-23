@@ -12,4 +12,10 @@ Fetch origin with tags and push the feature branch. Run `npm run pr:staging -- "
 
 ## Email manager
 
-Email manager previews the selected report as an A4 PDF. Preview cannot send email. For future live delivery configure LEADS_MANAGER_EMAIL (one approved address), LEADS_FROM_EMAIL (verified sender) and RESEND_API_KEY server-side. Only LEADS_IMPORTERS can send. Delivery requires an explicit Send to manager action. The server rebuilds totals from saved records at send time and sends the PDF through Resend. Identical requests use a provider idempotency key. No contact CSV is attached.
+Email manager previews the selected report as an A4 PDF. Preview cannot send email. For future live delivery configure LEADS_MANAGER_EMAIL (one approved address), LEADS_FROM_EMAIL (verified sender) and RESEND_API_KEY server-side. Only addresses in LEADS_MANAGERS can view the management report and send it. Import rights are independent. Delivery requires an explicit Send to manager action. The server rebuilds totals from saved records at send time and sends the PDF through Resend. Identical requests use a provider idempotency key. No contact CSV is attached.
+
+## Staff log and manager report
+
+Use /reports?view=log for the daily CSV and lock status. The staff log has no PDF or email action. Staff see their own count and importers see the full assignment list. Set LEADS_MANAGERS to a comma-separated list of authorised manager account emails. Without it, signed-in accounts see the staff log only. The destination LEADS_MANAGER_EMAIL is separate from access permissions.
+
+The isolated preview allows both views. The manager report starts with fictional staff and three sample departures. After a CSV import, the preview assigns fictional deposits to the first recipients for illustration. Never use those figures for performance evaluation.

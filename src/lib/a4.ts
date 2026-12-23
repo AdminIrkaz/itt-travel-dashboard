@@ -40,9 +40,9 @@ export function leadsReport(entries:ReturnType<typeof summary>["entries"],period
   const lines:PrintLine[]=recipients.map(r=>({label:r.name,detail:"Assigned leads",value:r.leads}));
   for(const group of new Set(entries.map(e=>e.email))){
     const items=entries.filter(e=>e.email===group);
-    lines.push({group,heading:true,label:items[0].name,detail:group,value:count(items.reduce((n,e)=>n+e.pax,0))+" pax"});
+    lines.push({group,heading:true,label:items[0].name.includes("@")?"Salesperson":items[0].name,detail:"Deposits",value:count(items.reduce((n,e)=>n+e.pax,0))+" pax"});
     for(const e of items)lines.push({group,label:day(e.departure)+"   ·   "+e.pkg,
-      detail:[e.sector,e.room,e.departureId && "#"+e.departureId].filter(Boolean).join("   ·   "),value:count(e.pax)+" pax"});
+      detail:[e.sector,e.room].filter(Boolean).join("   ·   "),value:count(e.pax)+" pax"});
   }
   return {
     title:"Leads Report",period:period+"   /   "+(filter||"All staff"),filename:"Irkaz-Leads-"+period.replaceAll(" ","-"),

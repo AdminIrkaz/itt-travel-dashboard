@@ -18,9 +18,9 @@ export async function loadReport(date:string,end:string){
       AND detail->>'day' BETWEEN ${date} AND ${end} ORDER BY id ASC
   `;
   const daily=combine(events);
-  const importer=events.find(e=>e.action==="LEADS_IMPORT")?.actorEmail||"";
+  const labels:Record<string,string>={};
   const result=summary(rows);
-  const emails=[...new Set(result.entries.map(e=>e.email))];
+  const emails=[...new Set([...result.entries.map(e=>e.email),...result.missing,...daily.map(r=>r.email)])];
   if(emails.length){
     // Limit the lookup to credited addresses. Never send account metadata to the browser.
     const names=await prisma.$queryRaw<{email:string;name:string|null}[]>`
@@ -28,7 +28,8 @@ export async function loadReport(date:string,end:string){
       FROM auth.users WHERE lower(email) IN (${Prisma.join(emails)}) AND deleted_at IS NULL
     `;
     const byEmail=new Map(names.map(row=>[row.email,displayName(row.name)]));
+    for(const email of emails)labels[email]=byEmail.get(email)||email.split("@")[0].replace(/[._-]/g," ");
     for(const entry of result.entries) entry.name=byEmail.get(entry.email)||entry.name;
   }
-  return {daily,importer,result};
+  return {daily,labels,result};
 }
