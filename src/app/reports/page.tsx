@@ -1,51 +1,45 @@
-import type {Daily} from "@/lib/daily";
-import {Prisma} from "@prisma/client";
-import {displayName} from "@/lib/profile";
+import {isManager} from "@/lib/management";
+import {prisma} from "@/lib/prisma";
+import {loadReport} from "./load";
+import {directory,malaysiaDay} from "@/lib/assignments";
 import {redirect} from "next/navigation";
 import {getUser} from "@/lib/auth";
-import {prisma} from "@/lib/prisma";
-import {reportRange, summary} from "@/lib/report";
+import {reportRange} from "@/lib/report";
 import Sidebar from "../Sidebar";
 import Report from "./Report";
 import "./report.css";
 
 export const dynamic = "force-dynamic";
 
-export default async function Reports({searchParams}:{searchParams:Promise<{date?:string;end?:string}>}) {
+export default async function Reports({searchParams}:{searchParams:Promise<{date?:string;end?:string;view?:string}>}) {
+  const today=malaysiaDay();
+  const params=await searchParams;
+  const log=params.view==="log";
+  if(process.env.VERCEL_ENV==="preview"&&process.env.VERCEL_GIT_COMMIT_REF==="feature/leads-import"){
+    return <div className="crm"><Sidebar email="" report demo/><Report demo log={log} manager labels={{}} daily={[]} owner="demo@example.test" staff={{}} importer="" today={today} date={today} end={today}
+      data={{entries:[],missing:[],incomplete:0,total:0}}/></div>;
+  }
   const user = await getUser();
   if (!user) redirect("/login");
-  const today = new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Kuala_Lumpur"}).format(new Date());
-  const params = await searchParams;
+
+  const manager=isManager(user.email,process.env.LEADS_MANAGERS);
   const date = params.date || today;
   const end = params.end || date;
-  const from = reportRange(date), to = reportRange(end);
-  if (!from || !to || date>end) redirect("/reports");
-  const rows = await prisma.auditLog.findMany({
-    where:{createdAt:{gte:from.gte,lt:to.lt},action:{in:["ADDED","UPDATED"]},
-      detail:{path:["creditEmail"],string_contains:"@"}},
-    select:{id:true,departureId:true,detail:true},orderBy:{id:"asc"}
-  });
-  // Most recent correction wins per local day and salesperson.
-  const daily=await prisma.$queryRaw<Daily[]>`
-    SELECT DISTINCT ON (lower("actorEmail"), detail->>'day')
-      lower("actorEmail") AS email, detail->>'day' AS day,
-      (detail->>'leads')::int AS leads, (detail->>'calls')::int AS calls
-    FROM "AuditLog"
-    WHERE action='DAILY_LEADS' AND detail->>'day' BETWEEN ${date} AND ${end}
-    ORDER BY lower("actorEmail"), detail->>'day', id DESC
-  `;
-  const result=summary(rows);
-  const emails=[...new Set(result.entries.map(e=>e.email))];
-  if(emails.length){
-    // Limit the lookup to credited addresses. Never send account metadata to the browser.
-    const names=await prisma.$queryRaw<{email:string;name:string|null}[]>`
-      SELECT lower(email) AS email, raw_user_meta_data->>'crm_display_name' AS name
-      FROM auth.users WHERE lower(email) IN (${Prisma.join(emails)}) AND deleted_at IS NULL
-    `;
-    const byEmail=new Map(names.map(row=>[row.email,displayName(row.name)]));
-    for(const entry of result.entries) entry.name=byEmail.get(entry.email)||entry.name;
+  if(!reportRange(date)||!reportRange(end)||date>end)redirect("/reports");
+  if(manager&&!log){
+    const {daily,result,labels}=await loadReport(date,end);
+    return <div className="crm"><Sidebar email={user.email} report/>
+      <Report delivery={!!(process.env.LEADS_MANAGER_EMAIL&&process.env.RESEND_API_KEY&&process.env.LEADS_FROM_EMAIL)&&process.env.VERCEL_ENV!=="preview"} manager log={false} staff={null} labels={labels} importer="" daily={daily} owner="" today={today} key={date+end} date={date} end={end} data={result}/>
+    </div>;
   }
+  const latest=await prisma.auditLog.findFirst({where:{action:"LEADS_IMPORT",detail:{path:["day"],equals:today}},select:{actorEmail:true,detail:true}});
+  const items=(latest?.detail as {items?:{email:string;leads:number}[]}|null)?.items??[];
+  const allowed=process.env.LEADS_IMPORTERS?.toLowerCase().split(",").map(s=>s.trim()).includes(user.email.toLowerCase());
+  let staff=null;
+  if(allowed)try{staff=Object.fromEntries(directory(process.env.LEADS_STAFF_MAP||"{}"))}catch{staff=null}
   return <div className="crm"><Sidebar email={user.email} report/>
-    <Report daily={daily} owner={user.email.toLowerCase()} today={today} key={date+end} date={date} end={end} data={result}/>
+    <Report log manager={manager} labels={{}} staff={staff} importer={latest?.actorEmail||""}
+      daily={items.filter(r=>allowed||r.email===user.email.toLowerCase()).map(r=>({...r,day:today}))}
+      owner={user.email.toLowerCase()} today={today} date={today} end={today} data={{entries:[],missing:[],incomplete:0,total:0}}/>
   </div>;
 }

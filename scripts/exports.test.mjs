@@ -34,14 +34,10 @@ test("profile accepts only display details, never a target account or role",()=>
   assert.equal(displayName("a".repeat(71)),"");
 });
 
-import {dailyCounts,dailyTotal} from "../src/lib/daily.ts";
-test("daily figures support zero, staff and range totals without counting missing data as zero",()=>{
-  const form=new FormData();
-  form.set("leads","12");form.set("calls","0");
-  assert.deepEqual(dailyCounts(form),{leads:12,calls:0});
-  form.set("calls","-2");assert.equal(dailyCounts(form),null);
-  const rows=[{email:"a",leads:12,calls:0},{email:"a",leads:1,calls:2},{email:"b",leads:7,calls:8}];
-  assert.deepEqual(dailyTotal(rows,"a"),{leads:"13",calls:"2"});
-  assert.deepEqual(dailyTotal(rows,""),{leads:"20",calls:"10"});
-  assert.equal(dailyTotal(rows,"c").calls,"—");
+import {dailyTotal} from "../src/lib/daily.ts";
+test("daily totals distinguish missing and zero leads",()=>{
+ const rows=[{email:"a",leads:12},{email:"a",leads:1},{email:"b",leads:0}];
+ assert.equal(dailyTotal(rows,"a").leads,"13");
+ assert.equal(dailyTotal(rows,"b").leads,"0");
+ assert.equal(dailyTotal(rows,"c").leads,"—");
 });

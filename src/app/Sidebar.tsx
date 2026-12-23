@@ -9,14 +9,14 @@ const links = [
   ["audit","Audit trail","M3 4v6h6 M3 10a9 9 0 1 1 1 7 M12 7v5l3 2"]
 ];
 
-export default function Sidebar({email,profile=false,report=false}:{email:string;profile?:boolean;report?:boolean}) {
+export default function Sidebar({email,profile=false,report=false,demo=false}:{demo?:boolean;email:string;profile?:boolean;report?:boolean}) {
   return <aside className="crmSide">
     <header><img src="/irkaz-logo.png" alt=""/><div>Irkaz Travel<small>Sales CRM</small></div></header>
-    <nav aria-label="Sales workspace">{links.map(([key,label,path])=>
+    <nav aria-label="Sales workspace">{links.filter(([key])=>!demo||key==="reports").map(([key,label,path])=>
       <a key={key} data-view={key} href={key==="profile"?"/profile":key==="reports"?"/reports":"/#"+key}
         aria-current={key===(profile?"profile":report?"reports":"dashboard")?"page":undefined}>
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d={path}/></svg>{label}
       </a>)}</nav>
-    <form action="/auth/signout" method="post"><small>{email}</small><button>Sign out</button></form>
+    {!demo&&<form action="/auth/signout" method="post"><small>{email}</small><button>Sign out</button></form>}
   </aside>;
 }

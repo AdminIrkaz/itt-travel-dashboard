@@ -1,23 +1,41 @@
 "use client";
-import React,{useActionState,useState} from "react";
-import {saveDaily} from "./save";
-import type {Daily} from "@/lib/daily";
+import {useState} from "react";
+import {normalize,scan,type Counts} from "@/lib/assignments";
 
-export default function DailyForm({date,own}:{date:string;own?:Daily}){
-  const [message,action,pending]=useActionState(saveDaily,"");
-  const [leads,setLeads]=useState(String(own?.leads??""));
-  const [calls,setCalls]=useState(String(own?.calls??""));
-  const [dirty,setDirty]=useState(false);
-  return <details className="dailyEditor">
-    <summary>My daily totals · {date}</summary>
-    <form action={action} onChange={()=>setDirty(true)} onSubmit={()=>setDirty(false)}>
-      <input type="hidden" name="day" value={date}/>
-      <label>Leads Ads<input type="number" inputMode="numeric" min="0" max="9999999" required name="leads"
-        value={leads} onChange={e=>setLeads(e.target.value)} readOnly={pending}/></label>
-      <label>Calls<input type="number" inputMode="numeric" min="0" max="9999999" required name="calls"
-        value={calls} onChange={e=>setCalls(e.target.value)} readOnly={pending}/></label>
-      <button disabled={pending}>{pending?"Saving…":"Save my totals"}</button>
-      <p role="status">{!dirty&&!pending&&message || "Enter full totals. Saving replaces your figures for this date."}</p>
-    </form>
-  </details>;
+export default function DailyForm({day,staff,importer,save,demo}:{
+ day:string;staff:Record<string,string>|null;importer:string;
+ save:(input:{counts:Counts})=>Promise<string>;demo:boolean
+}){
+ const [error,show]=useState(""),[busy,setBusy]=useState(false);
+ const [batch,setBatch]=useState<ReturnType<typeof scan>>();
+ const [loading,read]=useState(false);
+ const email=(name:string,i:number)=>staff?.[normalize(name)]??(demo?"agent"+(i+1)+"@example.test":"");
+ async function submit(input:Parameters<typeof save>[0]){
+   setBusy(true);show("");
+   try{const error=await save(input);show(error);if(!error){setBatch(undefined)}}
+   catch{show("Save failed. Refresh and check your totals.")}
+   finally{setBusy(false)}
+ }
+ return <section className="dailyEditor">
+   <h3>Import CSV</h3>
+   {    importer?<strong>CSV locked · Imported by {importer} · {day}</strong>:!staff?<p>Only authorised importers can upload assignments.</p>:
+    <div>
+     <p>Choose the complete export for {day}. Each nonblank row in column F (Assigned To) counts once, including reassignments. File dates are ignored.</p>
+     <input type="file" aria-label="Assignment CSV" accept=".csv,text/csv" disabled={busy||loading} onChange={async e=>{
+       const file=e.target.files?.[0];setBatch(undefined);show("");
+       if(!file)return;
+       read(true);
+       try{
+         if(file.size>5000000)throw Error("Choose a CSV under 5 MB.");
+         setBatch(scan(await file.text()));
+       }catch(err){show((err as Error).message)}finally{read(false)}
+     }}/>
+     {batch&&<>
+       <h3>{batch.counts.reduce((n,r)=>n+r.leads,0)} assignments · {batch.counts.length} recipients · {batch.skipped} blank</h3>
+       {batch.counts.map(({name,leads},i)=><div className="leadRow" key={name}><span>{name}<small>{email(name,i)||"Unmapped · check deployment settings"}</small></span><b>{leads} leads</b></div>)}
+       <button disabled={busy||batch.counts.some((r,i)=>!email(r.name,i))} onClick={()=>submit({counts:batch.counts})}>Import & lock for {day}</button>
+     </>}
+    </div>}
+   <p role="status">{busy?"Saving…":error}</p>
+ </section>
 }

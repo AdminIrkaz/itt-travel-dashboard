@@ -16,7 +16,7 @@
 .salesReport article>header{justify-content:flex-start;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px;color:var(--muted)}
 .salesReport h2{font-size:var(--title);color:#004c38;letter-spacing:-.035em}
 .salesReport img{width:74px}
-.salesReport section:first-of-type>div{display:flex;gap:16px}
+
 .salesReport article p{margin:8px 0}
 .salesReport .deposit{background:linear-gradient(115deg,#005337 56%,#946705 56%,#b08218);color:white;padding:16px 6%;margin:22px 0;border-radius:14px;font-size:21px;font-weight:700}
 .salesReport .deposit b{font-size:var(--title)}
@@ -28,12 +28,44 @@
 .salesReport .tripLine{padding:13px 18px;border-top:1px solid var(--line);break-inside:avoid}
 .staffSales b,.tripLine>strong{color:var(--blue)}
 @media(max-width:550px){.salesReport{padding-top:16px}.salesReport form label{min-width:120px}.salesReport form label:last-of-type{flex-basis:60%}.salesReport img{width:54px}.staffSales header,.salesReport .tripLine{gap:8px;padding:12px}.staffSales header{font-size:15px}}
-@media print{.salesReport>header,.salesReport form,.salesReport section:first-of-type p{display:none}.salesReport,.salesReport article{padding:0;margin:0;border:none;box-shadow:none;print-color-adjust:exact}.staffSales{overflow:visible}}
+@media print{.salesReport>header,.salesReport form,.salesReport .sampleNotice{display:none}.salesReport,.salesReport article{padding:0;margin:0;border:none;box-shadow:none;print-color-adjust:exact}.staffSales{overflow:visible}}
 .reportTools{display:flex;flex-wrap:wrap;gap:8px}
 .salesReport .reportTools button:last-child{color:var(--blue);background:white;border:1px solid var(--line)}
 @page{size:A4 portrait;margin:12mm}
 @media print{.salesReport article,.salesReport{max-width:none}.salesReport input{appearance:textfield}.salesReport .deposit{break-inside:avoid}}
-.dailyEditor,.reportFigures>div>div{background:#edf5f0;padding:14px 18px;border-radius:12px;flex:1}
-.dailyEditor{margin-top:16px}.dailyEditor summary{cursor:pointer;color:var(--blue);font-weight:650}
-.dailyEditor p{flex-basis:100%}.reportFigures strong{display:block;font-size:22px}.reportFigures p{overflow-wrap:anywhere}
+.dailyEditor{background:#edf5f0;padding:14px 18px;border-radius:12px;flex:1}
+.dailyEditor{margin-top:16px}
+.dailyEditor p{flex-basis:100%}
 @media print{.dailyEditor{display:none}}
+
+
+.dailyEditor input[type=file]{padding:9px;width:100%;margin:12px 0}
+.dailyEditor button:disabled{opacity:.5;cursor:default}
+.leadRow{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px 0;border-bottom:1px solid #dae6df;overflow-wrap:anywhere}
+.dailyEditor .leadRow:last-of-type{margin-bottom:15px}
+.dailyEditor,.salesReport form{overflow-wrap:anywhere}
+.emailPanel{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:white;overflow-wrap:anywhere;max-width:320px}.emailPanel a{color:#00543f}.salesReport button:disabled{opacity:.55;cursor:default}.dailyEditor h3{margin:4px 0 12px}
+
+.salesReport .leadTotal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#edf5f0;color:#063d30;padding:16px 6%;border-radius:14px;font-weight:700;font-size:clamp(16px,3vw,21px)}
+.salesReport .leadTotal strong{font-size:var(--title,22px);font-variant-numeric:tabular-nums}
+.salesReport .leadTotal+.deposit{margin-top:12px}
+
+.salesReport{max-width:calc(790px + 2 * clamp(14px,3vw,46px))}
+.salesReport .reportTools{align-items:center}
+.salesReport .reportTools>a,.salesReport>header>a{font-weight:600;text-decoration:none;border-radius:9px}
+.salesReport .reportTools>a:hover,.salesReport>header>a:hover{background:#e3efe9}
+.salesReport .sampleNotice{margin-top:12px}
+.salesReport .dailyEditor{background:white;border:1px solid var(--line);border-top:4px solid #c9982c;border-radius:16px;box-shadow:var(--shadow);padding:clamp(16px,3vw,28px)}
+.salesReport .dailyEditor input[type=file]{height:auto;background:var(--pale);margin:16px 0 0}
+.dailyEditor input::file-selector-button{border:0;border-radius:6px;background:var(--blue);color:white;font:inherit;padding:8px 12px;margin-right:10px;cursor:pointer}
+.salesReport .staffSales header b,.salesReport .tripLine>strong{white-space:nowrap}
+.salesReport .reportTools>div{max-width:100%}
+.salesReport .emailPanel{margin-top:10px;box-shadow:var(--shadow)}
+@media(max-width:550px){
+ .salesReport .reportTools{width:100%;gap:8px}
+ .salesReport .reportTools>div{flex-basis:100%}
+ .salesReport .reportTools>div>button,.salesReport .emailPanel{width:100%;max-width:none}
+ .salesReport .deposit,.salesReport .leadTotal{font-size:17px;padding:14px 5%}
+ .salesReport .deposit b,.salesReport .leadTotal strong{font-size:20px}
+ .salesReport .tripLine div{min-width:0;overflow-wrap:anywhere}
+}

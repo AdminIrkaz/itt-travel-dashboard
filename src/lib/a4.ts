@@ -36,18 +36,18 @@ export function dashboardReport(rows:ClientRow[],cabin:Cabin,filters:string):Rep
   };
 }
 
-export function leadsReport(entries:ReturnType<typeof summary>["entries"],period:string,leads:string,calls:string,missing:number,filter:string):Report{
+export function leadsReport(entries:ReturnType<typeof summary>["entries"],period:string,leads:string,missing:number,filter:string):Report{
   const lines:PrintLine[]=[];
   for(const group of new Set(entries.map(e=>e.email))){
     const items=entries.filter(e=>e.email===group);
-    lines.push({group,heading:true,label:items[0].name,detail:group,value:count(items.reduce((n,e)=>n+e.pax,0))+" pax"});
+    lines.push({group,heading:true,label:items[0].name.includes("@")?"Salesperson":items[0].name,detail:"Deposits",value:count(items.reduce((n,e)=>n+e.pax,0))+" pax"});
     for(const e of items)lines.push({group,label:day(e.departure)+"   ·   "+e.pkg,
-      detail:[e.sector,e.room,e.departureId && "#"+e.departureId].filter(Boolean).join("   ·   "),value:count(e.pax)+" pax"});
+      detail:[e.sector,e.room].filter(Boolean).join("   ·   "),value:count(e.pax)+" pax"});
   }
   return {
-    title:"Leads Report",period:period+"   /   "+(filter||"All staff"),filename:"Irkaz-Leads-"+period.replaceAll(" ","-"),
-    stats:[["Total Leads Ads",leads||"—"],["Total Calls",calls||"—"],["Deposit",count(entries.reduce((n,e)=>n+e.pax,0))+" pax"]],
-    caption:missing?"Partial total  ·  "+missing+" updates without quantities":"Sales by staff member and departure",
+    title:"Leads Report",period:filter?period+"   /   "+filter:period,filename:"Irkaz-Leads-"+period.replaceAll(" ","-"),
+    stats:[["Total Leads Ads",leads||"—"],["Deposit",count(entries.reduce((n,e)=>n+e.pax,0))+" pax"]],
+    caption:missing?"Partial total  ·  "+missing+" updates without quantities":"Deposits by salesperson and departure",
     foot:"New passengers credited during the selected period  ·  Malaysia time",lines
   };
 }
@@ -77,8 +77,15 @@ export async function exportPages(report:Report, logo:HTMLImageElement, receive:
     text(report.period,214,215,22,936,muted);
     const step=1112/report.stats.length;
     report.stats.forEach(([label,value],i)=>{
+      if(!report.goal){
+        const y=256+i*80;
+        box(72,y,1096,72,i===0?pale:green);
+        text(label,112,y+46,28,600,i===0?ink:"white",true);
+        text(value,1128,y+49,35,390,i===0?ink:"white",true,true);
+        return;
+      }
       const x=72+i*step;
-      const accent=report.goal?i===1:i===2;
+      const accent=i===1;
       box(x,264,step-16,136,accent?green:pale);
       text(label,x+24,308,22,step-60,accent?"white":muted);
       text(value,x+24,367,43,step-62,accent?"white":ink,true);
