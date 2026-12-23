@@ -42,21 +42,17 @@ export function match(counts:Counts,staff:Map<string,string>){
   return [...out].map(([email,leads])=>({email,leads}));
 }
 export function combine(events:EventRow[]){
-  const result=new Map<string,{day:string;email:string;calls:number|null;leads:number|null}>();
+  const result=new Map<string,{day:string;email:string;leads:number|null}>();
   for(const {actorEmail,action,detail} of events){
-    const {day,leads,calls,items}=detail as {day:string;leads:number;calls:number;items:{email:string;leads:number}[]};
+    const {day,leads,items}=detail as {day:string;leads:number;items:{email:string;leads:number}[]};
     function get(email:string){
       const key=day+email;
-      if(!result.has(key))result.set(key,{day,email,leads:null,calls:null});
+      if(!result.has(key))result.set(key,{day,email,leads:null});
       return result.get(key)!;
     }
     if(action==="LEADS_IMPORT"){
       for(const item of items)get(item.email).leads=item.leads;
-    }else{
-      const row=get(actorEmail.toLowerCase());
-      row.calls=calls;
-      if(action==="DAILY_LEADS")row.leads=leads;
-    }
+    }else if(action==="DAILY_LEADS")get(actorEmail.toLowerCase()).leads=leads;
   }
   return [...result.values()];
 }

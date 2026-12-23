@@ -1,0 +1,34 @@
+import "server-only";
+import {Prisma} from "@prisma/client";
+import {displayName} from "@/lib/profile";
+import {prisma} from "@/lib/prisma";
+import {reportRange, summary} from "@/lib/report";
+import {combine} from "@/lib/assignments";
+export async function loadReport(date:string,end:string){
+  const from = reportRange(date), to = reportRange(end);
+  if (!from || !to || date>end) throw Error("Invalid date range");
+  const rows = await prisma.auditLog.findMany({
+    where:{createdAt:{gte:from.gte,lt:to.lt},action:{in:["ADDED","UPDATED"]},
+      detail:{path:["creditEmail"],string_contains:"@"}},
+    select:{id:true,departureId:true,detail:true},orderBy:{id:"asc"}
+  });
+  const events=await prisma.$queryRaw<{action:string;actorEmail:string;detail:unknown}[]>`
+    SELECT action,"actorEmail",detail FROM "AuditLog"
+    WHERE action IN ('DAILY_LEADS','LEADS_IMPORT')
+      AND detail->>'day' BETWEEN ${date} AND ${end} ORDER BY id ASC
+  `;
+  const daily=combine(events);
+  const importer=events.find(e=>e.action==="LEADS_IMPORT")?.actorEmail||"";
+  const result=summary(rows);
+  const emails=[...new Set(result.entries.map(e=>e.email))];
+  if(emails.length){
+    // Limit the lookup to credited addresses. Never send account metadata to the browser.
+    const names=await prisma.$queryRaw<{email:string;name:string|null}[]>`
+      SELECT lower(email) AS email, raw_user_meta_data->>'crm_display_name' AS name
+      FROM auth.users WHERE lower(email) IN (${Prisma.join(emails)}) AND deleted_at IS NULL
+    `;
+    const byEmail=new Map(names.map(row=>[row.email,displayName(row.name)]));
+    for(const entry of result.entries) entry.name=byEmail.get(entry.email)||entry.name;
+  }
+  return {daily,importer,result};
+}

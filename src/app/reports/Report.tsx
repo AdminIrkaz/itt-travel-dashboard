@@ -1,4 +1,5 @@
 "use client";
+import ManagerEmail from "./ManagerEmail";
 import DailyForm from "./DailyForm";
 import {dailyTotal,type Daily} from "@/lib/daily";
 import PngButton from "../PngButton";
@@ -16,7 +17,7 @@ export default function Report({date,end,data,daily:original,owner:account,today
 
   const key="irkaz-assignments-"+today;
   const [events,setEvents]=useState<EventRow[]>([]);
-  const [owner,asUser]=useState(account);
+  const owner=account;
   useEffect(()=>{
     function sync(){
       if(malaysiaDay()!==today){window.location.assign("/reports");return}
@@ -34,10 +35,9 @@ export default function Report({date,end,data,daily:original,owner:account,today
     if(!demo)return record(today,input);
     return navigator.locks.request(key,()=>{
       const rows:EventRow[]=JSON.parse(localStorage.getItem(key)||"[]");
-      const csv="counts" in input;
-      const action=csv?"LEADS_IMPORT":"DAILY_CALLS";
-      if(malaysiaDay()!==today||rows.some(r=>r.action===action&&(csv||owner===r.actorEmail)))return "Already locked or day ended.";
-      const detail=csv?{day:today,items:input.counts.map((r,i)=>({...r,email:"agent"+(i+1)+"@example.test"}))}:{day:today,calls:input.calls};
+      const action="LEADS_IMPORT";
+      if(malaysiaDay()!==today||rows.some(r=>r.action===action))return "Already locked or day ended.";
+      const detail={day:today,items:input.counts.map((r,i)=>({...r,email:"agent"+(i+1)+"@example.test"}))};
       const next=[...rows,{actorEmail:owner,action,detail}];
       localStorage.setItem(key,JSON.stringify(next));setEvents(next);return "";
     });
@@ -46,27 +46,22 @@ export default function Report({date,end,data,daily:original,owner:account,today
   const [start,setStart]=useState(date);
   const [until,setUntil]=useState(end);
   const people=Array.from(new Set([...data.entries.map(e=>e.email),...data.missing,...daily.map(r=>r.email)]));
-  const {leads,calls}=dailyTotal(daily,filter);
+  const {leads}=dailyTotal(daily,filter);
   const visible=people.filter(email=>!filter||filter===email);
   const entries=data.entries.filter(e=>!filter||e.email===filter);
   const missing=data.missing.filter(email=>!filter||email===filter).length;
   const total=entries.reduce((n,e)=>n+e.pax,0);
   const trips=new Set(entries.map(e=>e.departureId??"row"+e.id)).size;
+  const report=leadsReport(entries,date===end?date:date+" to "+end,leads,
+    visible.map(email=>({name:names.get(email)||email,leads:dailyTotal(daily,email).leads})),missing,filter);
   return <main className="salesReport">
     <header><div><h1 className="reportHeading">Leads Report</h1>
       <p>New passengers credited by sales date · Malaysia time</p></div>
       <div className="reportTools">
-        <PngButton build={()=>{
-          return leadsReport(entries,date===end?date:date+" to "+end,leads,calls,missing,filter);
-        }}/>
-        <button onClick={()=>window.print()}>Print / Save PDF</button>
+        <PngButton build={()=>report}/>
+        <ManagerEmail key={filter+date+end+leads+total} demo={demo} report={report} date={date} end={end} filter={filter}/>
       </div></header>
-    {demo&&<form onSubmit={e=>e.preventDefault()}>
-      <label>Demo staff · {today}<select value={owner} onChange={e=>{asUser(e.target.value);setFilter("")}}>
-        {Array.from({length:Math.max(4,names.size)},(_,i)=>{const email="agent"+(i+1)+"@example.test";return <option value={email} key={email}>{names.get(email)||email}</option>})}
-      </select></label>
-      <p>Browser-only demo. Dummy accounts follow the CSV count order. Import first, then switch staff to log calls.</p>
-    </form>}
+    {demo&&<p>Preview · Imports stay in this browser. Email delivery is disabled.</p>}
     <form onSubmit={e=>{if(demo)e.preventDefault()}}>
       {!demo&&<>
       <label>From<input name="date" required type="date" value={start} onChange={e=>{
@@ -81,8 +76,8 @@ export default function Report({date,end,data,daily:original,owner:account,today
       </select></label>
       <a href="/reports">Today</a>
     </form>
-    {date===end && date===today && (!filter||filter===owner) &&
-      <DailyForm key={owner} day={today} owner={owner} calls={daily.find(r=>r.email===owner)?.calls} staff={staff}
+    {date===end && date===today &&
+      <DailyForm day={today} staff={staff}
         importer={imported?.actorEmail||importer} save={save} demo={demo}/>}
     <article>
       <header><img src="/irkaz-logo.png" alt="Irkaz Travel & Tours"/>
@@ -90,12 +85,12 @@ export default function Report({date,end,data,daily:original,owner:account,today
       </header>
       <section className="reportFigures">
         <div><div>Total Leads Ads<strong>{leads}</strong></div>
-          <div>Total Calls<strong>{calls}</strong></div></div>
-        <p>{filter||"All staff"} · Saved totals · Unsubmitted calls appear as a dash.</p>
+</div>
+        <p>{filter||"All staff"} · Imported assignments</p>
       </section>
       {visible.map(email=>{
         const totals=dailyTotal(daily,email);
-        return <div key={email} className="leadRow"><strong>{names.get(email)||email}</strong><span>{totals.leads} leads · {totals.calls} calls</span></div>
+        return <div key={email} className="leadRow"><strong>{names.get(email)||email}</strong><span>{totals.leads} leads</span></div>
       })}
       <div className="deposit"><div>Deposit<small>{trips} {trips===1?"departure":"departures"}</small></div><b>{total} Pax</b></div>
       {!!missing && <p role="status">Partial total · {missing} earlier updates have no recorded quantity.</p>}

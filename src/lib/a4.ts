@@ -36,8 +36,8 @@ export function dashboardReport(rows:ClientRow[],cabin:Cabin,filters:string):Rep
   };
 }
 
-export function leadsReport(entries:ReturnType<typeof summary>["entries"],period:string,leads:string,calls:string,missing:number,filter:string):Report{
-  const lines:PrintLine[]=[];
+export function leadsReport(entries:ReturnType<typeof summary>["entries"],period:string,leads:string,recipients:{name:string;leads:string}[],missing:number,filter:string):Report{
+  const lines:PrintLine[]=recipients.map(r=>({label:r.name,detail:"Assigned leads",value:r.leads}));
   for(const group of new Set(entries.map(e=>e.email))){
     const items=entries.filter(e=>e.email===group);
     lines.push({group,heading:true,label:items[0].name,detail:group,value:count(items.reduce((n,e)=>n+e.pax,0))+" pax"});
@@ -46,8 +46,8 @@ export function leadsReport(entries:ReturnType<typeof summary>["entries"],period
   }
   return {
     title:"Leads Report",period:period+"   /   "+(filter||"All staff"),filename:"Irkaz-Leads-"+period.replaceAll(" ","-"),
-    stats:[["Total Leads Ads",leads||"—"],["Total Calls",calls||"—"],["Deposit",count(entries.reduce((n,e)=>n+e.pax,0))+" pax"]],
-    caption:missing?"Partial total  ·  "+missing+" updates without quantities":"Sales by staff member and departure",
+    stats:[["Total Leads Ads",leads||"—"],["Salespeople",String(recipients.length)],["Deposit",count(entries.reduce((n,e)=>n+e.pax,0))+" pax"]],
+    caption:missing?"Partial total  ·  "+missing+" updates without quantities":"Lead assignments and deposits",
     foot:"New passengers credited during the selected period  ·  Malaysia time",lines
   };
 }

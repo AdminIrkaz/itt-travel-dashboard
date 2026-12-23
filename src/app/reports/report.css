@@ -44,3 +44,4 @@
 .leadRow{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px 0;border-bottom:1px solid #dae6df;overflow-wrap:anywhere}
 .dailyEditor .leadRow:last-of-type{margin-bottom:15px}
 .dailyEditor,.salesReport form{overflow-wrap:anywhere}
+.emailPanel{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:white;overflow-wrap:anywhere;max-width:320px}.emailPanel a{color:#00543f}.salesReport button:disabled{opacity:.55;cursor:default}.dailyEditor h3{margin:4px 0 12px}

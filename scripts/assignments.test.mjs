@@ -14,15 +14,12 @@ test("unknown names cannot be credited and aliases map to one account",()=>{
  assert.throws(()=>match([{name:"Sam",leads:1}],map));
  assert.deepEqual(match([{name:"ali",leads:2},{name:"a b",leads:1}],map),[{email:"a@example.test",leads:3}]);
 });
-test("importer does not receive credit, missing calls differ from zero",()=>{
+test("assignment credit belongs to recipients and old call records are ignored",()=>{
  const day="2026-12-22";
- const csv={actorEmail:"manager",action:"LEADS_IMPORT",detail:{day,items:[{email:"a",leads:22},{email:"b",leads:21}]}};
- const call={actorEmail:"a",action:"DAILY_CALLS",detail:{day,calls:0}};
- for(const rows of [[call,csv],[csv,call]]){
-  assert.deepEqual(dailyTotal(combine(rows),"a"),{leads:"22",calls:"0"});
-  assert.deepEqual(dailyTotal(combine(rows),"b"),{leads:"21",calls:"—"});
-  assert.equal(combine(rows).length,2);
- }
+ const rows=combine([{actorEmail:"manager",action:"LEADS_IMPORT",detail:{day,items:[{email:"a",leads:22},{email:"b",leads:21}]}},
+   {actorEmail:"manager",action:"DAILY_CALLS",detail:{day,calls:4}}]);
+ assert.equal(rows.length,2);
+ assert.equal(dailyTotal(rows,"").leads,"43");
 });
 test("day changes at midnight Malaysia time",()=>{
  assert.equal(malaysiaDay(new Date("2026-12-22T15:59:59Z")),"2026-12-22");
