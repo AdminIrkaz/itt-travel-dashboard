@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUser } from "@/lib/auth";
 import { toDeletedClient, RECOVERY_WINDOW_MS } from "@/lib/departures";
+import {season2027} from "@/lib/departures";
 import { writeAudit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ export async function GET() {
 
   const cutoff = new Date(Date.now() - RECOVERY_WINDOW_MS);
   const expired = await prisma.departure.findMany({
-    where: { deletedAt: { not: null, lt: cutoff } },
+    where: { departureDate:season2027, deletedAt: { not: null, lt: cutoff } },
   });
   for (const row of expired) {
     await writeAudit(prisma, {
@@ -25,7 +26,7 @@ export async function GET() {
   }
 
   const rows = await prisma.departure.findMany({
-    where: { deletedAt: { not: null } },
+    where: { departureDate:season2027, deletedAt: { not: null } },
     orderBy: { deletedAt: "asc" },
   });
   return NextResponse.json(rows.map(toDeletedClient));

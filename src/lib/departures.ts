@@ -107,3 +107,14 @@ export function describeChanges(
   }
   return parts.length ? parts.join("; ") : "Saved without field changes";
 }
+
+export const season2027 = {gte:new Date("2027-01-01T00:00:00Z"),lt:new Date("2028-01-01T00:00:00Z")};
+
+export function parseSeasonTrip(body:Record<string,unknown>){
+  const trip=parseBody(body);
+  if(!Number.isFinite(+trip.departureDate)||trip.departureDate<season2027.gte||
+     trip.departureDate>=season2027.lt||iso(trip.departureDate)!==String(body.departure).trim()){
+    throw new Error("Choose a valid departure date in 2027.");
+  }
+  return trip;
+}
