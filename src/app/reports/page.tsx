@@ -16,8 +16,8 @@ export default async function Reports({searchParams}:{searchParams:Promise<{date
   const params=await searchParams;
   const log=params.view==="log";
   if(process.env.VERCEL_ENV==="preview"&&process.env.VERCEL_GIT_COMMIT_REF==="feature/leads-import"){
-    return <Report demo log={log} manager labels={{}} daily={[]} owner="demo@example.test" staff={{}} importer="" today={today} date={today} end={today}
-      data={{entries:[],missing:[],incomplete:0,total:0}}/>;
+    return <div className="crm"><Sidebar email="" report demo/><Report demo log={log} manager labels={{}} daily={[]} owner="demo@example.test" staff={{}} importer="" today={today} date={today} end={today}
+      data={{entries:[],missing:[],incomplete:0,total:0}}/></div>;
   }
   const user = await getUser();
   if (!user) redirect("/login");
@@ -29,7 +29,7 @@ export default async function Reports({searchParams}:{searchParams:Promise<{date
   if(manager&&!log){
     const {daily,result,labels}=await loadReport(date,end);
     return <div className="crm"><Sidebar email={user.email} report/>
-      <Report manager log={false} staff={null} labels={labels} importer="" daily={daily} owner="" today={today} key={date+end} date={date} end={end} data={result}/>
+      <Report delivery={!!(process.env.LEADS_MANAGER_EMAIL&&process.env.RESEND_API_KEY&&process.env.LEADS_FROM_EMAIL)&&process.env.VERCEL_ENV!=="preview"} manager log={false} staff={null} labels={labels} importer="" daily={daily} owner="" today={today} key={date+end} date={date} end={end} data={result}/>
     </div>;
   }
   const latest=await prisma.auditLog.findFirst({where:{action:"LEADS_IMPORT",detail:{path:["day"],equals:today}},select:{actorEmail:true,detail:true}});

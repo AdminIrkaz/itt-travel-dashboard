@@ -14,7 +14,7 @@ function format(date:string) {
   return new Date(date+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 }
 
-export default function Report({manager,log,labels,date,end,data:originalData,daily:original,owner:account,today,demo=false,staff,importer}:{manager:boolean;log:boolean;labels:Record<string,string>;demo?:boolean;staff:Record<string,string>|null;importer:string;daily:Daily[];owner:string;today:string;date:string;end:string;data:ReturnType<typeof summary>}) {
+export default function Report({delivery=false,manager,log,labels,date,end,data:originalData,daily:original,owner:account,today,demo=false,staff,importer}:{delivery?:boolean;manager:boolean;log:boolean;labels:Record<string,string>;demo?:boolean;staff:Record<string,string>|null;importer:string;daily:Daily[];owner:string;today:string;date:string;end:string;data:ReturnType<typeof summary>}) {
 
   const key="irkaz-assignments-"+today;
   const [events,setEvents]=useState<EventRow[]>([]);
@@ -74,9 +74,9 @@ export default function Report({manager,log,labels,date,end,data:originalData,da
       <div className="reportTools">
         <a href="/reports?view=log">Staff log</a>
         <PngButton build={()=>report}/>
-        <ManagerEmail key={filter+date+end+leads+total} demo={demo} report={report} date={date} end={end} filter={filter}/>
+        <ManagerEmail key={filter+date+end+leads+total} demo={!delivery} report={report} date={date} end={end} filter={filter}/>
       </div></header>
-    {demo&&<p>Sample departures and deposits · {imported?"Imported leads":"Sample leads"} · Email disabled</p>}
+    {demo&&<p className="sampleNotice">Sample departures and deposits · {imported?"Imported leads":"Sample leads"} · Email disabled</p>}
     <form onSubmit={e=>{if(demo)e.preventDefault()}}>
       {!demo&&<>
       <label>From<input name="date" required type="date" value={start} onChange={e=>{
