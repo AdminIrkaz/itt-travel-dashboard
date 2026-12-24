@@ -69,3 +69,10 @@
  .salesReport .deposit b,.salesReport .leadTotal strong{font-size:20px}
  .salesReport .tripLine div{min-width:0;overflow-wrap:anywhere}
 }
+.crm.salesReport.cardExport{width:846px;max-width:none;height:1197px;min-height:0;padding:14px 28px;margin:0;--title:29px;background:#f4f7f5}
+.cardExport article{margin:0;padding:42px}
+.cardExport article img{width:74px}
+.cardExport .staffSales header{font-size:17px;gap:14px;padding:15px 18px}
+.cardExport article .tripLine{gap:14px;padding:13px 18px}
+.cardExport article :is(.leadTotal,.deposit){padding:16px 6%;font-size:21px}
+.cardExport article .leadTotal strong,.cardExport article .deposit b{font-size:29px}

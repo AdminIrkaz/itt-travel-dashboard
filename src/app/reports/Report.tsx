@@ -16,6 +16,7 @@ function format(date:string) {
 
 export default function Report({unlinked=false,delivery=false,manager,log,labels,date,end,data:originalData,daily:original,owner:account,today,demo=false,staff,importer}:{unlinked?:boolean;delivery?:boolean;manager:boolean;log:boolean;labels:Record<string,string>;demo?:boolean;staff:Record<string,string>|null;importer:string;daily:Daily[];owner:string;today:string;date:string;end:string;data:ReturnType<typeof summary>}) {
 
+  const card=React.useRef<HTMLElement>(null);
   const key="irkaz-assignments-"+today;
   const [events,setEvents]=useState<EventRow[]>([]);
   const owner=account;
@@ -73,7 +74,7 @@ export default function Report({unlinked=false,delivery=false,manager,log,labels
       <p>{manager?"Manager report":"My leads and deposits"} · Malaysia time</p></div>
       <div className="reportTools">
         <a href="/reports?view=log">Staff log</a>
-        {manager&&<><PngButton build={()=>report}/>
+        {manager&&<><PngButton card={card} build={()=>report}/>
         <ManagerEmail key={filter+date+end+leads+total} demo={!delivery} report={report} date={date} end={end} filter={filter}/></>}
       </div></header>
     {demo&&<p className="sampleNotice">Sample departures and deposits · {imported?"Imported leads":"Sample leads"} · Email disabled</p>}
@@ -91,7 +92,7 @@ export default function Report({unlinked=false,delivery=false,manager,log,labels
       </select></label>}
       <a href="/reports">Today</a>
     </form>
-    <article>
+    <article ref={card}>
       <header><img src="/irkaz-logo.png" alt="Irkaz Travel & Tours"/>
         <div><h2>Leads Report</h2>{format(date)}{date!==end && " – "+format(end)}</div>
       </header>
