@@ -2,7 +2,7 @@
 import React,{useState} from "react";
 import {exportPages} from "@/lib/a4";
 
-export default function PngButton({build}:{build:()=>Parameters<typeof exportPages>[0] | null}){
+export default function PngButton({build,card}:{card?:React.RefObject<HTMLElement|null>;build:()=>Parameters<typeof exportPages>[0] | null}){
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState(false);
   async function download(){
@@ -11,10 +11,7 @@ export default function PngButton({build}:{build:()=>Parameters<typeof exportPag
     try{
       const report=build();
       if(!report)return;
-      const logo=new Image();
-      logo.src="/irkaz-logo.png";
-      await logo.decode();
-      await exportPages(report,logo,(blob,name)=>{
+      const receive=(blob:Blob,name:string)=>{
         const link=document.createElement("a");
         link.href=URL.createObjectURL(blob);
         link.download=name;
@@ -22,7 +19,16 @@ export default function PngButton({build}:{build:()=>Parameters<typeof exportPag
         link.click();
         link.remove();
         setTimeout(()=>URL.revokeObjectURL(link.href),60000);
-      });
+      };
+      if(card?.current){
+        const {exportCard}=await import("@/lib/card-export");
+        await exportCard(card.current,report.filename,receive);
+      }else{
+        const logo=new Image();
+        logo.src="/irkaz-logo.png";
+        await logo.decode();
+        await exportPages(report,logo,receive);
+      }
     }catch{
       setError(true);
     }finally{setBusy(false);}
