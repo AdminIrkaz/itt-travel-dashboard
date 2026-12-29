@@ -3,15 +3,16 @@ import {personalReport} from "@/lib/management";
 import {Prisma} from "@prisma/client";
 import {displayName} from "@/lib/profile";
 import {prisma} from "@/lib/prisma";
-import {reportRange, summary} from "@/lib/report";
+import {reportRange, auditSales, unassigned} from "@/lib/report";
 import {combine} from "@/lib/assignments";
 export async function loadReport(date:string,end:string,owner?:string){
   const from = reportRange(date), to = reportRange(end);
   if (!from || !to || date>end) throw Error("Invalid date range");
   const rows = await prisma.auditLog.findMany({
     where:{createdAt:{gte:from.gte,lt:to.lt},action:{in:["ADDED","UPDATED"]},
-      detail:{path:["creditEmail"],string_contains:"@"}},
-    select:{id:true,departureId:true,detail:true},orderBy:{id:"asc"}
+      OR:[{detail:{path:["creditEmail"],string_contains:"@"}},
+        {action:"UPDATED",detail:{path:["message"],string_contains:"Achieved "}}]},
+    select:{id:true,action:true,departureId:true,detail:true},orderBy:{id:"asc"}
   });
   const events=await prisma.$queryRaw<{action:string;actorEmail:string;detail:unknown}[]>`
     SELECT action,"actorEmail",detail FROM "AuditLog"
@@ -20,7 +21,7 @@ export async function loadReport(date:string,end:string,owner?:string){
   `;
   const totals=combine(events);
   const labels:Record<string,string>={};
-  const sales=summary(rows.filter(row=>/^202[67]-/.test(String((row.detail as {departure?:string}|null)?.departure))));
+  const sales=auditSales(rows);
   const {daily,result}=owner?personalReport(totals,sales,owner):{daily:totals,result:sales};
   const emails=[...new Set([...result.entries.map(e=>e.email),...result.missing,...daily.map(r=>r.email)])];
   if(emails.length){
@@ -33,5 +34,6 @@ export async function loadReport(date:string,end:string,owner?:string){
     for(const email of emails)labels[email]=byEmail.get(email)||email.split("@")[0].replace(/[._-]/g," ");
     for(const entry of result.entries) entry.name=byEmail.get(entry.email)||entry.name;
   }
+  if(emails.includes(unassigned))labels[unassigned]="Unassigned salesperson";
   return {daily,labels,result};
 }

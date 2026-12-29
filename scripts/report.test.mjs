@@ -35,3 +35,23 @@ test("combine nonconsecutive credits by staff and trip ID while keeping same-day
   assert.equal(combined.pax,3);
   assert.equal(combined.room,"Mixed rooms");
 });
+
+import {auditSales,unassigned} from "../src/lib/report.ts";
+import {personalReport} from "../src/lib/management.ts";
+test("older audit increases appear in combined totals without giving editor sales credit",()=>{
+ const editor="manager@example.test",creditEmail="staff@example.test";
+ const update=(id,detail,action="UPDATED")=>({id,actorEmail:editor,action,departureId:7,detail:{departure:"2027-02-08",pkg:"Premium",...detail}});
+ const result=auditSales([
+   update(1,{message:"Achieved E: 12 → 15; Achieved B: 2 → 1"}),
+   update(2,{message:"Achieved E: 15 → 14"}),
+   update(3,{message:"Target E: 12 → 25"}),
+   update(4,{creditEmail,pax:2,message:"Achieved E: 14 → 16"}),
+   update(5,{creditEmail,message:"Achieved FIT: 1 → 2 · Achieved credit: "+creditEmail}),
+   update(6,{message:"Achieved E: 1 → 11"},"REMOVED"),
+   update(7,{message:"Package: old → name; Achieved E: 0 → 20"}),
+ ]);
+ assert.equal(result.total,6);
+ assert.equal(result.entries.find(x=>x.email===unassigned).pax,3);
+ assert.equal(personalReport([],result,editor).result.total,0);
+ assert.equal(personalReport([],result,creditEmail).result.total,3);
+});
