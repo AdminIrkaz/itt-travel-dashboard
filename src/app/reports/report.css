@@ -76,3 +76,4 @@
 .cardExport article .tripLine{gap:14px;padding:13px 18px}
 .cardExport article :is(.leadTotal,.deposit){padding:16px 6%;font-size:21px}
 .cardExport article .leadTotal strong,.cardExport article .deposit b{font-size:29px}
+.submitReport{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-top:16px}.submitReport p:empty{display:none}@media print{.submitReport{display:none}}

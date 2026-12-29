@@ -36,3 +36,22 @@ test("two staff reports isolate assignments, passenger totals and incomplete cre
   const empty=personalReport(daily,result,"new@example.test");
   assert.equal(empty.daily.length+empty.result.entries.length+empty.result.incomplete,0);
 });
+
+import {fingerprint} from "../src/lib/submission.ts";
+import {canManageReports} from "../src/lib/import-access.ts";
+test("import permissions alone do not grant management",()=>{
+ const env={LEADS_IMPORTERS:"staff@example.test",LEADS_MANAGERS:"manager@example.test"};
+ assert.equal(canManageReports("STAFF@example.test",env),false);
+ assert.equal(canManageReports("manager@example.test",env),true);
+});
+test("combined submissions distinguish changes and reject empty periods",()=>{
+ const data=sampleReport("2027-01-04");
+ const hash=()=>fingerprint("2027-01-04","2027-01-10",data);
+ const original=hash();
+ assert.ok(original);
+ assert.equal(hash(),original);
+ data.daily[2].leads++;
+ assert.notEqual(hash(),original);
+ data.daily=[];data.result.entries=[];
+ assert.equal(hash(),"");
+});

@@ -1,5 +1,6 @@
 "use server";
-import {isManager,reportName} from "@/lib/management";
+import {canManageReports} from "@/lib/import-access";
+import {reportName} from "@/lib/management";
 import {getUser} from "@/lib/auth";
 import {dailyTotal} from "@/lib/daily";
 import {leadsReport} from "@/lib/a4";
@@ -11,7 +12,7 @@ export async function emailManager(date:string,end:string,filter:string){
   const {LEADS_MANAGER_EMAIL:to,LEADS_FROM_EMAIL:from,RESEND_API_KEY:key}=process.env;
   if(process.env.VERCEL_ENV==="preview"||!key||!from||!to||!/^[^\s,;@<>]+@[^\s,;@<>]+\.[^\s,;@<>]+$/.test(to))return "Manager delivery is not configured.";
   const user=await getUser();
-  if(!user||!isManager(user.email,process.env.LEADS_MANAGERS))return "Manager access required.";
+  if(!user||!canManageReports(user.email))return "Manager access required.";
   const {daily,result,labels}=await loadReport(date,end);
   const people=[...new Set([...result.entries.map(e=>e.email),...result.missing,...daily.map(r=>r.email)])].filter(e=>!filter||e===filter);
   if(!people.length)return "No report data for this selection.";

@@ -1,5 +1,6 @@
 "use client";
 import {reportName,sampleReport} from "@/lib/management";
+import SubmitReport,{type Submission} from "./SubmitReport";
 import ManagerEmail from "./ManagerEmail";
 import DailyForm from "./DailyForm";
 import {dailyTotal,type Daily} from "@/lib/daily";
@@ -14,7 +15,7 @@ function format(date:string) {
   return new Date(date+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 }
 
-export default function Report({unlinked=false,delivery=false,manager,log,labels,date,end,data:originalData,daily:original,owner:account,today,demo=false,staff,importer}:{unlinked?:boolean;delivery?:boolean;manager:boolean;log:boolean;labels:Record<string,string>;demo?:boolean;staff:Record<string,string>|null;importer:string;daily:Daily[];owner:string;today:string;date:string;end:string;data:ReturnType<typeof summary>}) {
+export default function Report({submission,unlinked=false,delivery=false,manager,log,labels,date,end,data:originalData,daily:original,owner:account,today,demo=false,staff,importer}:{submission?:Submission;unlinked?:boolean;delivery?:boolean;manager:boolean;log:boolean;labels:Record<string,string>;demo?:boolean;staff:Record<string,string>|null;importer:string;daily:Daily[];owner:string;today:string;date:string;end:string;data:ReturnType<typeof summary>}) {
 
   const card=React.useRef<HTMLElement>(null);
   const key="irkaz-assignments-"+today;
@@ -75,7 +76,7 @@ export default function Report({unlinked=false,delivery=false,manager,log,labels
       <div className="reportTools">
         <a href="/reports?view=log">Staff log</a>
         {manager&&<><PngButton card={card} build={()=>report}/>
-        <ManagerEmail key={filter+date+end+leads+total} demo={!delivery} report={report} date={date} end={end} filter={filter}/></>}
+        <ManagerEmail key={filter+date+end+leads+total} demo={!delivery||!!submission?.viewing} report={report} date={date} end={end} filter={filter}/></>}
       </div></header>
     {demo&&<p className="sampleNotice">Sample departures and deposits · {imported?"Imported leads":"Sample leads"} · Email disabled</p>}
     <form onSubmit={e=>{if(demo)e.preventDefault()}}>
@@ -87,11 +88,13 @@ export default function Report({unlinked=false,delivery=false,manager,log,labels
       }}/></label>
       <label>Through<input name="end" required type="date" min={start} value={until} onChange={e=>setUntil(e.target.value)}/></label>
       <button>Apply dates</button></>}
-      {manager&&<label>Salesperson<select value={filter} onChange={e=>setFilter(e.target.value)}>
+      {manager&&!submission?.viewing&&<label>Salesperson<select value={filter} onChange={e=>setFilter(e.target.value)}>
         <option value="">All staff</option>{people.map(email=><option key={email}>{names.get(email)||email}</option>)}
       </select></label>}
       <a href="/reports">Today</a>
     </form>
+    {submission&&!filter&&<SubmitReport state={submission} date={date} end={end} dirty={start!==date||until!==end}/>}
+    {submission&&filter&&<p>Select All staff to submit the combined report.</p>}
     <article ref={card}>
       <header><img src="/irkaz-logo.png" alt="Irkaz Travel & Tours"/>
         <div><h2>Leads Report</h2>{format(date)}{date!==end && " – "+format(end)}</div>
