@@ -44,3 +44,11 @@ LEADS_DAILY_ENABLED=false
 5. Only after approval enable LEADS_DAILY_ENABLED and redeploy. Confirm delivery and reply events using one controlled test report. Check the manager page and provider logs before wider use. If either sender or inbound setup is incomplete keep automation off.
 
 Activity lists the latest 100 events for scheduled emails. Webhooks are verified and deduplicated. Replies must match the generated address and the original recipient's From address. This is a routing check, not identity verification or approval. The CRM stores event metadata and attachment counts. Managers can request up to 12,000 characters of plain text from Resend. Review attachments in Resend. Delivery events for older untracked messages and separate manual emails are outside this view.
+
+## Bangsar production distribution
+
+Set LEADS_REPORT_RECIPIENTS to the approved comma-separated corporate inboxes for both daily PDFs and missing-report reminders. This overrides automatic manager selection and disables the older manual single-address sender. No CRM login is needed to receive these messages. Leave the variable completely unset for the original manager-based behaviour. Empty or invalid lists stop delivery. When using inbox distribution, remove retired mailboxes from this setting directly since account suspension does not remove email recipients.
+
+Use ALLOWED_EMAILS for the exact CRM roster, ACHIEVED_STAFF_EMAILS for the three sales staff, and LEADS_MANAGERS and LEADS_IMPORTERS for the Bangsar lead manager alone. Map all four CSV names using LEADS_STAFF_MAP. Confirmed accounts must exist for each CRM user. A report submitted for email distribution before cutoff requires the PDF. The missing-report link is for forwarding to the lead manager. It grants no access.
+
+Keep LEADS_DAILY_ENABLED=false while preparing master. Apply the production roster only after the code is released and access is verified. Never copy staging database credentials or seed data into production. This configuration assumes a Bangsar-only database and does not implement branch isolation.

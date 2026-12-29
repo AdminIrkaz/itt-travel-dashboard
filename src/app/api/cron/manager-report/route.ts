@@ -2,7 +2,7 @@ import {prisma} from "@/lib/prisma";
 import {malaysiaDay} from "@/lib/assignments";
 import {emailAllowed} from "@/lib/email-access";
 import {canManageReports} from "@/lib/import-access";
-import {cronAuthorized,dailyMessage,deliveryKey,enabled,recipients,replyAddress,sendDaily} from "@/lib/manager-delivery";
+import {cronAuthorized,dailyMessage,deliveryKey,enabled,recipients,reportInboxes,inboxMessage,replyAddress,sendDaily} from "@/lib/manager-delivery";
 
 export const dynamic="force-dynamic";
 export const maxDuration=60;
@@ -11,18 +11,19 @@ export async function GET(request:Request){
   const {CRON_SECRET,RESEND_API_KEY:key,LEADS_FROM_EMAIL:from,VERCEL_PROJECT_PRODUCTION_URL:host}=process.env;
   if(!cronAuthorized(request.headers.get("authorization"),CRON_SECRET))return new Response(null,{status:401});
   if(!enabled(process.env))return Response.json({disabled:true});
+  const inboxes=reportInboxes(process.env.LEADS_REPORT_RECIPIENTS);
   if(!key||!from||!host)return Response.json({error:"Missing delivery configuration"},{status:503});
 
   const now=new Date(),day=malaysiaDay(now);
   const cutoff=new Date(day+"T18:00:00+08:00");
   if(now<cutoff)return Response.json({beforeCutoff:true});
 
-  const accounts=await prisma.$queryRaw<{email:string}[]>`
+  const accounts=inboxes?[]:await prisma.$queryRaw<{email:string}[]>`
     SELECT email FROM auth.users WHERE email IS NOT NULL AND email_confirmed_at IS NOT NULL
     AND deleted_at IS NULL AND (banned_until IS NULL OR banned_until <= now())
   `;
-  const managers=recipients(accounts.map(a=>a.email),email=>emailAllowed(email)&&canManageReports(email));
-  if(!managers.length)return Response.json({error:"No eligible managers"},{status:503});
+  const targets=inboxes??recipients(accounts.map(a=>a.email),email=>emailAllowed(email)&&canManageReports(email));
+  if(!targets.length)return Response.json({error:"No eligible report recipients"},{status:503});
 
   const saved=await prisma.auditLog.findFirst({
     where:{action:"REPORT_SUBMITTED",createdAt:{lte:cutoff},detail:{path:["period"],equals:day+"_"+day}},
@@ -32,9 +33,9 @@ export async function GET(request:Request){
     where:{action:"REPORT_ATTACHMENT",detail:{path:["submissionId"],equals:saved.id}},select:{detail:true}
   });
   const content=(attachment?.detail as {content:string}|undefined)?.content;
-  const message=dailyMessage(day,"https://"+host,!!saved,content);
+  const message=inboxes?inboxMessage(day,"https://"+host,!!saved,content):dailyMessage(day,"https://"+host,!!saved,content);
   let accepted=0,skipped=0;
-  for(const email of managers){
+  for(const email of targets){
     const id=deliveryKey(day,email);
     const prior=await prisma.auditLog.findFirst({where:{action:"REPORT_ACCEPTED",detail:{path:["key"],equals:id}},select:{id:true}});
     if(prior){skipped++;continue}
@@ -45,8 +46,8 @@ export async function GET(request:Request){
       accepted++;
     }
   }
-  const failed=managers.length-accepted-skipped;
+  const failed=targets.length-accepted-skipped;
   const result={day,accepted,failed,skipped,submitted:!!saved,attached:!!content};
   console.info("Daily manager report",result);
-  return Response.json(result,{status:failed?502:200});
+  return Response.json(result,{status:failed||inboxes&&saved&&!content?502:200});
 }
