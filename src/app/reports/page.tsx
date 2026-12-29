@@ -41,7 +41,7 @@ export default async function Reports({searchParams}:{searchParams:Promise<{date
     const submission=manager?{scheduled:enabled(process.env)&&date===today&&end===today,hash,viewing,submitted:previous?.hash===hash,
       savedAt:saved?.createdAt.toLocaleString("en-GB",{timeZone:"Asia/Kuala_Lumpur"})}:undefined;
     return <div className="crm"><Sidebar email={user.email} report/>
-      <Report submission={submission} delivery={!!(process.env.LEADS_MANAGER_EMAIL&&process.env.RESEND_API_KEY&&process.env.LEADS_FROM_EMAIL)&&process.env.VERCEL_ENV!=="preview"} manager={manager} log={false} staff={null} labels={labels} importer="" daily={daily} owner={user.email.toLowerCase()} today={today} key={date+end} date={date} end={end} data={result}/>
+      <Report submission={submission} delivery={!!(process.env.LEADS_MANAGER_EMAIL&&process.env.RESEND_API_KEY&&process.env.LEADS_FROM_EMAIL)&&process.env.VERCEL_ENV==="production"} manager={manager} log={false} staff={null} labels={labels} importer="" daily={daily} owner={user.email.toLowerCase()} today={today} key={date+end} date={date} end={end} data={result}/>
     </div>;
   }
   const latest=await prisma.auditLog.findFirst({where:{action:"LEADS_IMPORT",detail:{path:["day"],equals:today}},select:{actorEmail:true,detail:true}});

@@ -1,3 +1,4 @@
+import {canManageReports} from "./import-access";
 import { emailAllowed } from "./email-access";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -9,6 +10,6 @@ export async function getUser(): Promise<AppUser | null> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user || !user.email) return null;
-  if (!emailAllowed(user.email)) return null;
+  if (!emailAllowed(user.email,process.env,canManageReports(user.email))) return null;
   return { id: user.id, email: user.email };
 }

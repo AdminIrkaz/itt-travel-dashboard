@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
+  if(request.nextUrl.pathname==="/api/webhooks/resend")return NextResponse.next();
   // This endpoint verifies the scheduler bearer token instead of a browser session.
   if(request.nextUrl.pathname==="/api/cron/manager-report")return NextResponse.next();
   if(process.env.VERCEL_ENV==="preview"&&process.env.VERCEL_GIT_COMMIT_REF==="feature/leads-import"){

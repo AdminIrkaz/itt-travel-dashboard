@@ -75,6 +75,7 @@ export default function Report({submission,unlinked=false,delivery=false,manager
       <p>{manager?"Manager report":"My leads and deposits"} · Malaysia time</p></div>
       <div className="reportTools">
         <a href="/reports?view=log">Staff log</a>
+        {manager&&!demo&&<a href="/reports/mail">Email activity</a>}
         {manager&&<><PngButton card={card} build={()=>report}/>
         <ManagerEmail card={card} key={JSON.stringify([filter,report,labels])} demo={!delivery||!!submission?.viewing} report={report} date={date} end={end} filter={filter}/></>}
       </div></header>

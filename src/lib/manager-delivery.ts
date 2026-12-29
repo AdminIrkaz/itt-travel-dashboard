@@ -1,4 +1,4 @@
-import {createHash,timingSafeEqual} from "node:crypto";
+import {createHash,createHmac,timingSafeEqual} from "node:crypto";
 
 export function cronAuthorized(header:string|null,secret:string|undefined){
   if(!secret||!header)return false;
@@ -20,11 +20,17 @@ export function deliveryKey(day:string,email:string){
   return "daily-"+day+"-"+createHash("sha256").update(email).digest("hex");
 }
 
+export function replyAddress(id:string,env:NodeJS.ProcessEnv=process.env){
+  if(env.LEADS_INBOUND_DOMAIN!=="inbound.irkaztravel.com"||!env.RESEND_WEBHOOK_SECRET)return;
+  const token=createHmac("sha256",env.RESEND_WEBHOOK_SECRET).update(id).digest("hex").slice(0,40);
+  return "reply+"+token+"@"+env.LEADS_INBOUND_DOMAIN;
+}
+
 export type DailyMessage={subject:string;text:string;attachments?:{filename:string;content:string}[]};
 
 // Reuse the exact request body and provider key after a timeout or rate limit.
-export async function sendDaily(day:string,to:string,message:DailyMessage,config:{from:string;key:string},request=fetch){
-  const body=JSON.stringify({...message,from:config.from,to:[to]});
+export async function sendDaily(day:string,to:string,message:DailyMessage,config:{from:string;key:string;reply?:string},request=fetch){
+  const body=JSON.stringify({...message,reply_to:config.reply,from:config.from,to:[to]});
   for(let attempt=0;attempt<3;attempt++){
     if(attempt)await new Promise(resolve=>setTimeout(resolve,1000*attempt));
     try{
@@ -32,7 +38,10 @@ export async function sendDaily(day:string,to:string,message:DailyMessage,config
         method:"POST",body,signal:AbortSignal.timeout(6000),
         headers:{Authorization:"Bearer "+config.key,"Content-Type":"application/json","Idempotency-Key":deliveryKey(day,to)}
       });
-      if(res.ok)return true;
+      if(res.ok){
+        const receipt=await res.json().catch(()=>null);
+        return {providerId:typeof receipt?.id==="string"?receipt.id:null};
+      }
       if(res.status<500&&res.status!==429&&res.status!==408)return false;
     }catch{/* A timeout may mean the provider already accepted this key. */}
   }
