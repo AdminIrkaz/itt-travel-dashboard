@@ -59,6 +59,9 @@ export function parseBody(b: Record<string, unknown>) {
   if (ret && !/^\d{4}-\d{2}-\d{2}$/.test(ret)) {
     throw new Error("Return date must be YYYY-MM-DD.");
   }
+  if (ret && ret < dep) {
+    throw new Error("Return date cannot be before departure.");
+  }
   const n = (v: unknown) => {
     const x = parseInt(String(v), 10);
     return Number.isFinite(x) && x > 0 ? x : 0;
@@ -103,4 +106,15 @@ export function describeChanges(
     }
   }
   return parts.length ? parts.join("; ") : "Saved without field changes";
+}
+
+export const season2027 = {gte:new Date("2027-01-01T00:00:00Z"),lt:new Date("2028-01-01T00:00:00Z")};
+
+export function parseSeasonTrip(body:Record<string,unknown>){
+  const trip=parseBody(body);
+  if(!Number.isFinite(+trip.departureDate)||trip.departureDate<season2027.gte||
+     trip.departureDate>=season2027.lt||iso(trip.departureDate)!==String(body.departure).trim()){
+    throw new Error("Choose a valid departure date in 2027.");
+  }
+  return trip;
 }

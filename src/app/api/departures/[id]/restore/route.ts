@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUser } from "@/lib/auth";
 import { RECOVERY_WINDOW_MS } from "@/lib/departures";
+import {season2027} from "@/lib/departures";
 import { writeAudit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const id = parseInt((await params).id, 10);
   if (!Number.isFinite(id)) return NextResponse.json({ error: "Bad id" }, { status: 400 });
 
-  const existing = await prisma.departure.findUnique({ where: { id } });
+  const existing = await prisma.departure.findUnique({ where: { id, departureDate:season2027 } });
   if (!existing || !existing.deletedAt) {
     return NextResponse.json({ error: "Not found in Deleted Trips" }, { status: 404 });
   }

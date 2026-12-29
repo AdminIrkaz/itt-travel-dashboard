@@ -3,8 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "pr:staging": "node scripts/staging-pr.mjs",
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "test": "node --test scripts/*.test.mjs",
+    "test:preview": "node scripts/check-preview.mjs",
+    "build": "npm test && prisma generate && next build && node scripts/staging-2027.mjs",
     "start": "next start",
     "lint": "next lint",
     "postinstall": "prisma generate",
@@ -18,9 +21,15 @@
     "@supabase/ssr": "^0.5.0",
     "@supabase/supabase-js": "^2.45.0",
     "@vercel/speed-insights": "^2.1.1",
+    "csv-parse": "^6.2.1",
+    "fflate": "^0.8.4",
+    "html-to-image": "^1.11.13",
     "next": "^16.5.1",
+    "pdf-lib": "^1.17.1",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "sharp": "^0.35.6",
+    "svix": "^2.12.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

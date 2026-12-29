@@ -1,4 +1,4 @@
-/* Seeds the Departure table from prisma/seed-data.json (46 records). Idempotent:
+/* Seeds the Departure table from prisma/seed-data.json. Idempotent:
    only runs when the table is empty, so re-deploys never duplicate rows. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
