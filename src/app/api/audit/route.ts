@@ -8,6 +8,6 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const rows = await prisma.auditLog.findMany({ where:{action:{notIn:["REPORT_ATTACHMENT","REPORT_ACCEPTED"]}}, orderBy: { createdAt: "desc" }, take: 500 });
+  const rows = await prisma.auditLog.findMany({ where:{action:{notIn:["REPORT_ATTACHMENT","REPORT_ACCEPTED","REPORT_MAIL_EVENT"]}}, orderBy: { createdAt: "desc" }, take: 500 });
   return NextResponse.json(rows.map(toAuditClient));
 }

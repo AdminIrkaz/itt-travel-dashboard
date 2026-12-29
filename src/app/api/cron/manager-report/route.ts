@@ -2,7 +2,7 @@ import {prisma} from "@/lib/prisma";
 import {malaysiaDay} from "@/lib/assignments";
 import {emailAllowed} from "@/lib/email-access";
 import {canManageReports} from "@/lib/import-access";
-import {cronAuthorized,dailyMessage,deliveryKey,enabled,recipients,sendDaily} from "@/lib/manager-delivery";
+import {cronAuthorized,dailyMessage,deliveryKey,enabled,recipients,replyAddress,sendDaily} from "@/lib/manager-delivery";
 
 export const dynamic="force-dynamic";
 export const maxDuration=60;
@@ -38,8 +38,10 @@ export async function GET(request:Request){
     const id=deliveryKey(day,email);
     const prior=await prisma.auditLog.findFirst({where:{action:"REPORT_ACCEPTED",detail:{path:["key"],equals:id}},select:{id:true}});
     if(prior){skipped++;continue}
-    if(await sendDaily(day,email,message,{key,from})){
-      await prisma.auditLog.create({data:{action:"REPORT_ACCEPTED",actorEmail:"scheduler",detail:{key:id,day,submissionId:saved?.id??null}}});
+    const reply=replyAddress(id);
+    const receipt=await sendDaily(day,email,message,{key,from,reply});
+    if(receipt){
+      await prisma.auditLog.create({data:{action:"REPORT_ACCEPTED",actorEmail:"scheduler",detail:{key:id,day,email,reply:reply??null,providerId:receipt.providerId,submissionId:saved?.id??null}}});
       accepted++;
     }
   }

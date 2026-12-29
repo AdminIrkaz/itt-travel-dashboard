@@ -28,7 +28,8 @@
     "pdf-lib": "^1.17.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "svix": "^2.12.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
