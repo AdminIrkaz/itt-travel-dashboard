@@ -49,3 +49,22 @@ test("only submitted reports carry a PDF, with a secure link fallback",()=>{
   assert.match(submitted.text,/view=submitted/);
   assert.equal(dailyMessage(...args,true).attachments,undefined);
 });
+
+import {reportInboxes,inboxMessage} from "../src/lib/manager-delivery.ts";
+test("email-only recipients do not get CRM roles and invalid overrides never fall back",()=>{
+ const env={ALLOWED_EMAILS:"lead@irkaztravel.com",LEADS_MANAGERS:"lead@irkaztravel.com"};
+ const addresses=reportInboxes("office@irkaz.com, OFFICE@irkaz.com,finance@irkaztravel.com");
+ assert.deepEqual(addresses,["office@irkaz.com","finance@irkaztravel.com"]);
+ for(const email of addresses){
+   assert.equal(canManageReports(email,env),false);
+   assert.equal(emailAllowed(email,env),false);
+ }
+ assert.equal(reportInboxes(undefined),null);
+ for(const value of ["","office@irkaz.com,","office@irkaz.com,other@example.com","test@irkaz.com.invalid"])assert.deepEqual(reportInboxes(value),[]);
+});
+test("distribution mode sends the PDF or an explicit exception",()=>{
+ const args=["2027-01-04","https://example.test"];
+ assert.equal(inboxMessage(...args,true,"pdf").attachments[0].content,"pdf");
+ assert.match(inboxMessage(...args,true).subject,/unavailable/);
+ assert.match(inboxMessage(...args,false).text,/Manager-only link/);
+});

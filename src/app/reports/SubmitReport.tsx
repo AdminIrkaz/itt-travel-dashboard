@@ -7,7 +7,7 @@ export default function SubmitReport({card,date,end,state,dirty}:{card:React.Ref
   const [message,setMessage]=useState("");
   const base="/reports?date="+date+"&end="+end;
   return <div className="submitReport">
-    {state.scheduled&&<p>Managers receive the latest submission as of 6 PM Malaysia time. Later changes stay in the dashboard.</p>}
+    {state.scheduled&&<p>Designated recipients receive the latest submission as of 6 PM Malaysia time. Later changes stay in the dashboard.</p>}
     {!state.viewing&&<button disabled={busy||dirty||state.submitted||!state.hash} onClick={async()=>{
       setBusy(true);
       try{

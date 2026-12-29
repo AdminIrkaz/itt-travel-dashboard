@@ -19,6 +19,7 @@ export async function submitReport(date:string,end:string,expected:string,form:F
   if(!hash||hash!==expected)return "Report changed. Refresh and review before submitting.";
   const scheduled=enabled(process.env)&&date===end&&date===malaysiaDay()&&Date.now()<=Date.parse(date+"T18:00:00+08:00");
   const content=scheduled?await attachment(form):null;
+  if(scheduled&&!content&&process.env.LEADS_REPORT_RECIPIENTS!==undefined)return "PDF required for email-only recipients. Please retry or reduce the report size.";
   const period=date+"_"+end;
   await prisma.$transaction(async tx=>{
     await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${"submit:"+period}))`;

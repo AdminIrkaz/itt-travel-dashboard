@@ -16,6 +16,30 @@ export function recipients(accounts:string[],allowed:(email:string)=>boolean){
   return [...new Set(normalized.filter(email=>/^[^\s,;@<>]+@[^\s,;@<>]+\.[^\s,;@<>]+$/.test(email)&&allowed(email)))].sort();
 }
 
+// Explicit distribution is independent of CRM membership. Invalid lists fail closed.
+export function reportInboxes(raw:string|undefined){
+  if(raw===undefined)return null;
+  const addresses=raw.split(",").map(value=>value.trim().toLowerCase());
+  if(addresses.some(address=>!/^([a-z0-9_+-]+\.)*[a-z0-9_+-]+@irkaz(travel)?\.com$/.test(address)))return [];
+  return [...new Set(addresses)];
+}
+
+export function inboxMessage(day:string,origin:string,submitted:boolean,content?:string):DailyMessage{
+  if(!submitted)return {
+    subject:"Missing Leads Report · "+day,
+    text:"No combined report was submitted by 6 PM Malaysia time. Please follow up with the lead manager.\nManager-only link to forward: "+origin+"/reports?date="+day
+  };
+  if(!content)return {
+    subject:"Leads Report PDF unavailable · "+day,
+    text:"The report was submitted, but the PDF is unavailable. Please request a copy from the lead manager."
+  };
+  return {
+    subject:"Irkaz Leads Report · "+day,
+    text:"Please find the combined daily Leads Report attached for "+day+".",
+    attachments:[{filename:"Irkaz-Leads-"+day+".pdf",content}]
+  };
+}
+
 export function deliveryKey(day:string,email:string){
   return "daily-"+day+"-"+createHash("sha256").update(email).digest("hex");
 }

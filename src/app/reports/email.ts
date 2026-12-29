@@ -10,7 +10,7 @@ import {createHash} from "node:crypto";
 
 export async function emailManager(date:string,end:string,filter:string,form:FormData){
   const {LEADS_MANAGER_EMAIL:to,LEADS_FROM_EMAIL:from,RESEND_API_KEY:key}=process.env;
-  if(process.env.VERCEL_ENV!=="production"||!key||!from||!to||!/^[^\s,;@<>]+@[^\s,;@<>]+\.[^\s,;@<>]+$/.test(to))return "Manager delivery is not configured.";
+  if(process.env.LEADS_REPORT_RECIPIENTS!==undefined||process.env.VERCEL_ENV!=="production"||!key||!from||!to||!/^[^\s,;@<>]+@[^\s,;@<>]+\.[^\s,;@<>]+$/.test(to))return "Manager delivery is not configured.";
   const user=await getUser();
   if(!user||!canManageReports(user.email))return "Manager access required.";
   const {daily,result,labels}=await loadReport(date,end);
