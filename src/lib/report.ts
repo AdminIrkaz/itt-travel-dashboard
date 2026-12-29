@@ -13,6 +13,38 @@ export function reportRange(date: string) {
   return {gte:start, lt:new Date(+start + 86400000)};
 }
 
+export const unassigned="unassigned:legacy";
+
+// Earlier updates recorded only describeChanges() text. Never infer a salesperson
+// from the editor, who may have recorded the sale for an absent colleague.
+function previousIncrease(message:unknown){
+  if(typeof message!=="string")return 0;
+  const parts=message.split(" · Achieved credit: ")[0].split("; ");
+  if(parts.some(part=>/^(Package|Sector|Flight):/.test(part)))return 0;
+  let pax=0;
+  const seen=new Set<string>();
+  for(const part of parts){
+    const match=/^Achieved (E|B|FIT): (\d+) → (\d+)$/.exec(part);
+    if(!match)continue;
+    if(seen.has(match[1]))return 0;
+    seen.add(match[1]);
+    pax+=Math.max(0,Number(match[3])-Number(match[2]));
+  }
+  return Number.isSafeInteger(pax)?pax:0;
+}
+
+export function auditSales(rows:{id:number;action:string;departureId:number|null;detail:unknown}[]){
+  return summary(rows.flatMap(row=>{
+    const d=row.detail as Record<string,unknown>|null;
+    if(!d||!/^202[67]-/.test(String(d.departure))||!["UPDATED","ADDED"].includes(row.action))return [];
+    const credited=typeof d.creditEmail==="string"&&d.creditEmail.includes("@");
+    if(credited&&d.pax!=null)return [row];
+    const increase=row.action==="UPDATED"&&d.pax==null?previousIncrease(d.message):0;
+    if(!increase)return credited?[row]:[];
+    return [{...row,detail:{...d,creditEmail:credited?d.creditEmail:unassigned,pax:increase}}];
+  }));
+}
+
 type Entry = {
   id:number; email:string; name:string; pax:number; departure:string;
   pkg:string; room:string; sector:string; departureId:number|null;
@@ -30,7 +62,7 @@ export function summary(rows: {id:number; departureId?:number|null; detail:unkno
     }
     const key = JSON.stringify([email,departureId ?? "record-"+id]);
     const previous = groups.get(key);
-    const name = email.split("@")[0].split(/[._-]+/).map(s=>s.charAt(0).toUpperCase()+s.slice(1)).join(" ");
+    const name = email===unassigned?"Unassigned salesperson":email.split("@")[0].split(/[._-]+/).map(s=>s.charAt(0).toUpperCase()+s.slice(1)).join(" ");
     const room = String(d.roomType || "");
     groups.set(key,{id,email,name,departureId:departureId??null,pax:(previous?.pax??0)+d.pax,
       departure:String(d.departure),pkg:String(d.pkg),sector:String(d.sector||""),
