@@ -1,5 +1,5 @@
-import {isManager} from "@/lib/management";
-import {canImport,stagingTarget} from "@/lib/import-access";
+import {fingerprint,type Snapshot} from "@/lib/submission";
+import {canManageReports,canImport,stagingTarget} from "@/lib/import-access";
 import {prisma} from "@/lib/prisma";
 import {loadReport} from "./load";
 import {directory,malaysiaDay} from "@/lib/assignments";
@@ -23,14 +23,24 @@ export default async function Reports({searchParams}:{searchParams:Promise<{date
   const user = await getUser();
   if (!user) redirect("/login");
 
-  const manager=isManager(user.email,process.env.LEADS_MANAGERS);
+  const manager=canManageReports(user.email);
   const date = params.date || today;
   const end = params.end || date;
   if(!reportRange(date)||!reportRange(end)||date>end)redirect("/reports");
   if(!log){
-    const {daily,result,labels}=await loadReport(date,end,manager?undefined:user.email);
+    const saved=manager?await prisma.auditLog.findFirst({
+      where:{action:"REPORT_SUBMITTED",detail:{path:["period"],equals:date+"_"+end}},orderBy:{id:"desc"},
+      select:{createdAt:true,detail:true}
+    }):null;
+    const previous=saved?.detail as {hash:string;snapshot:Snapshot}|undefined;
+    const viewing=!!previous&&params.view==="submitted";
+    const snapshot=viewing?previous.snapshot:await loadReport(date,end,manager?undefined:user.email);
+    const {daily,result,labels}=snapshot;
+    const hash=manager&&end<=today?fingerprint(date,end,snapshot):"";
+    const submission=manager?{hash,viewing,submitted:previous?.hash===hash,
+      savedAt:saved?.createdAt.toLocaleString("en-GB",{timeZone:"Asia/Kuala_Lumpur"})}:undefined;
     return <div className="crm"><Sidebar email={user.email} report/>
-      <Report delivery={!!(process.env.LEADS_MANAGER_EMAIL&&process.env.RESEND_API_KEY&&process.env.LEADS_FROM_EMAIL)&&process.env.VERCEL_ENV!=="preview"} manager={manager} log={false} staff={null} labels={labels} importer="" daily={daily} owner={user.email.toLowerCase()} today={today} key={date+end} date={date} end={end} data={result}/>
+      <Report submission={submission} delivery={!!(process.env.LEADS_MANAGER_EMAIL&&process.env.RESEND_API_KEY&&process.env.LEADS_FROM_EMAIL)&&process.env.VERCEL_ENV!=="preview"} manager={manager} log={false} staff={null} labels={labels} importer="" daily={daily} owner={user.email.toLowerCase()} today={today} key={date+end} date={date} end={end} data={result}/>
     </div>;
   }
   const latest=await prisma.auditLog.findFirst({where:{action:"LEADS_IMPORT",detail:{path:["day"],equals:today}},select:{actorEmail:true,detail:true}});

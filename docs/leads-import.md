@@ -21,3 +21,7 @@ Use /reports?view=log for the daily CSV and lock status. The staff log has no PD
 The isolated preview allows both views. The manager report starts with fictional staff and three sample departures. After a CSV import, the preview assigns fictional deposits to the first recipients for illustration. Never use those figures for performance evaluation.
 
 On staging only, the designated test uploader can submit without a separate admin role. Unmapped rows on staging count under an unlinked CSV name and do not appear as a personal credit. Set LEADS_STAFF_MAP before importing for personal credit. Production still requires explicit importer permissions and complete mapping.
+
+## Combined submission
+
+The designated staging uploader also has manager access on staging. Import the daily file in Staff log, then open Manager report. Select All staff and apply the date range. Submit report records one combined snapshot and the signed-in submitter. Managers can review the latest submitted report for the same period. Changed data can be submitted as a new revision. Submission does not send email or grant individual staff management access.
