@@ -68,3 +68,19 @@ test("distribution mode sends the PDF or an explicit exception",()=>{
  assert.match(inboxMessage(...args,true).subject,/unavailable/);
  assert.match(inboxMessage(...args,false).text,/Manager-only link/);
 });
+
+import {replyAddress} from "../src/lib/manager-delivery.ts";
+test("outbound delivery retains the webhook ID without inbound configuration",async()=>{
+  const reply=replyAddress("sample",{RESEND_WEBHOOK_SECRET:"example"});
+  assert.equal(reply,undefined);
+  let message;
+  const receipt=await sendDaily("2027-01-04","office@example.test",
+    inboxMessage("2027-01-04","https://example.test",true,"sample-pdf"),
+    {from:"reports@example.test",key:"dummy",reply},async(_,opts)=>{
+      message=JSON.parse(opts.body);
+      return Response.json({id:"delivery-1"});
+    });
+  assert.equal("reply_to" in message,false);
+  assert.equal(message.attachments[0].content,"sample-pdf");
+  assert.deepEqual(receipt,{providerId:"delivery-1"});
+});
