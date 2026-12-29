@@ -93,7 +93,7 @@ export default function Report({submission,unlinked=false,delivery=false,manager
       </select></label>}
       <a href="/reports">Today</a>
     </form>
-    {submission&&!filter&&<SubmitReport state={submission} date={date} end={end} dirty={start!==date||until!==end}/>}
+    {submission&&!filter&&<SubmitReport card={card} state={submission} date={date} end={end} dirty={start!==date||until!==end}/>}
     {submission&&filter&&<p>Select All staff to submit the combined report.</p>}
     <article ref={card}>
       <header><img src="/irkaz-logo.png" alt="Irkaz Travel & Tours"/>
