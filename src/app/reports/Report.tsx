@@ -76,7 +76,7 @@ export default function Report({submission,unlinked=false,delivery=false,manager
       <div className="reportTools">
         <a href="/reports?view=log">Staff log</a>
         {manager&&<><PngButton card={card} build={()=>report}/>
-        <ManagerEmail key={filter+date+end+leads+total} demo={!delivery||!!submission?.viewing} report={report} date={date} end={end} filter={filter}/></>}
+        <ManagerEmail card={card} key={JSON.stringify([filter,report,labels])} demo={!delivery||!!submission?.viewing} report={report} date={date} end={end} filter={filter}/></>}
       </div></header>
     {demo&&<p className="sampleNotice">Sample departures and deposits · {imported?"Imported leads":"Sample leads"} · Email disabled</p>}
     <form onSubmit={e=>{if(demo)e.preventDefault()}}>
