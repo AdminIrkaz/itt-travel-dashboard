@@ -10,3 +10,7 @@ Set ACHIEVED_STAFF_EMAILS to a comma-separated staff roster, or use the existing
 ## Report delivery (pending)
 
 Keep delivery disabled until the template, recipient list and timing are confirmed. Use a separate approved recipient list. Never derive recipients from the staff dropdown.
+
+## Manager credit
+
+Manager increases default to Myself. Use Assign to when covering an absence or correcting another salesperson’s record. An explicit salesperson always takes priority. For older increases without an assignment, live reports use the recorded editor’s profile if the editor is a currently configured manager. Unknown editors remain unassigned. Opening or submitting a report never transfers credit to the viewer. Submitted snapshots and original audit entries stay intact.

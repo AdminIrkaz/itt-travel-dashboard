@@ -1,4 +1,5 @@
 import "server-only";
+import {canManageReports} from "@/lib/import-access";
 import {personalReport} from "@/lib/management";
 import {Prisma} from "@prisma/client";
 import {displayName} from "@/lib/profile";
@@ -10,9 +11,9 @@ export async function loadReport(date:string,end:string,owner?:string){
   if (!from || !to || date>end) throw Error("Invalid date range");
   const rows = await prisma.auditLog.findMany({
     where:{createdAt:{gte:from.gte,lt:to.lt},action:{in:["ADDED","UPDATED"]},
-      OR:[{detail:{path:["creditEmail"],string_contains:"@"}},
+      OR:[{detail:{path:["pax"],gt:0}},{detail:{path:["creditEmail"],string_contains:"@"}},
         {action:"UPDATED",detail:{path:["message"],string_contains:"Achieved "}}]},
-    select:{id:true,action:true,departureId:true,detail:true},orderBy:{id:"asc"}
+    select:{id:true,actorEmail:true,action:true,departureId:true,detail:true},orderBy:{id:"asc"}
   });
   const events=await prisma.$queryRaw<{action:string;actorEmail:string;detail:unknown}[]>`
     SELECT action,"actorEmail",detail FROM "AuditLog"
@@ -21,7 +22,7 @@ export async function loadReport(date:string,end:string,owner?:string){
   `;
   const totals=combine(events);
   const labels:Record<string,string>={};
-  const sales=auditSales(rows);
+  const sales=auditSales(rows,canManageReports);
   const {daily,result}=owner?personalReport(totals,sales,owner):{daily:totals,result:sales};
   const emails=[...new Set([...result.entries.map(e=>e.email),...result.missing,...daily.map(r=>r.email)])];
   if(emails.length){
@@ -32,7 +33,10 @@ export async function loadReport(date:string,end:string,owner?:string){
     `;
     const byEmail=new Map(names.map(row=>[row.email,displayName(row.name)]));
     for(const email of emails)labels[email]=byEmail.get(email)||email.split("@")[0].replace(/[._-]/g," ");
-    for(const entry of result.entries) entry.name=byEmail.get(entry.email)||entry.name;
+    for(const entry of result.entries){
+      entry.name=byEmail.get(entry.email)||entry.name;
+      labels[entry.email]=entry.name;
+    }
   }
   if(emails.includes(unassigned))labels[unassigned]="Unassigned salesperson";
   return {daily,labels,result};
