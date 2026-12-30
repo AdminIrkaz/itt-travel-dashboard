@@ -15,8 +15,7 @@ export function reportRange(date: string) {
 
 export const unassigned="unassigned:legacy";
 
-// Earlier updates recorded only describeChanges() text. Never infer a salesperson
-// from the editor, who may have recorded the sale for an absent colleague.
+// Earlier updates recorded only describeChanges() text.
 function previousIncrease(message:unknown){
   if(typeof message!=="string")return 0;
   const parts=message.split(" · Achieved credit: ")[0].split("; ");
@@ -33,15 +32,20 @@ function previousIncrease(message:unknown){
   return Number.isSafeInteger(pax)?pax:0;
 }
 
-export function auditSales(rows:{id:number;action:string;departureId:number|null;detail:unknown}[]){
+export function auditSales(
+  rows:{id:number;actorEmail:string;action:string;departureId:number|null;detail:unknown}[],
+  isManager:(email:string)=>boolean
+){
   return summary(rows.flatMap(row=>{
     const d=row.detail as Record<string,unknown>|null;
     if(!d||!/^202[67]-/.test(String(d.departure))||!["UPDATED","ADDED"].includes(row.action))return [];
-    const credited=typeof d.creditEmail==="string"&&d.creditEmail.includes("@");
-    if(credited&&d.pax!=null)return [row];
-    const increase=row.action==="UPDATED"&&d.pax==null?previousIncrease(d.message):0;
-    if(!increase)return credited?[row]:[];
-    return [{...row,detail:{...d,creditEmail:credited?d.creditEmail:unassigned,pax:increase}}];
+    // An explicit assignment always wins. Never credit the person viewing the report.
+    const assigned=typeof d.creditEmail==="string"&&d.creditEmail.includes("@")?d.creditEmail:null;
+    const actor=row.actorEmail.trim().toLowerCase();
+    const creditEmail=assigned??(actor.includes("@")&&isManager(actor)?actor:unassigned);
+    const pax=d.pax??(row.action==="UPDATED"?previousIncrease(d.message):0);
+    if(!assigned&&(typeof pax!=="number"||!Number.isSafeInteger(pax)||pax<=0))return [];
+    return [{...row,detail:{...d,creditEmail,pax}}];
   }));
 }
 
