@@ -15,7 +15,7 @@ Vercel Cron calls GET /api/cron/manager-report at 10:00 UTC (18:00 Malaysia) eve
 
 The job retries transient provider failures twice. Vercel does not automatically replay missed jobs. Use Run in Vercel Cron Jobs after correcting a configuration or provider failure on the same Malaysia day after 18:00. Successful recipients are skipped. Recheck the distribution list before replay. Pause by setting LEADS_DAILY_ENABLED=false and redeploying.
 
-Daily submissions store the manager-rendered A4 PDF as a separate REPORT_ATTACHMENT record in AuditLog. Restrict direct database access and plan retention before launch. Bangsar distribution requires the PDF before cutoff. Over 10 pages or 4,000,000 bytes of source images, the scheduled submission is rejected. The attached PDF preserves the cutoff version.
+Daily emails render the saved REPORT_SUBMITTED snapshot inline as HTML with a plain-text alternative. The scheduler uses the latest submission at the cutoff. Historical PDF records are ignored.
 
 ## Staging example only
 
@@ -47,8 +47,8 @@ Activity lists the latest 100 events for scheduled emails. Signed delivery event
 
 ## Bangsar production distribution
 
-Set LEADS_REPORT_RECIPIENTS to the approved comma-separated corporate inboxes for both daily PDFs and missing-report reminders. This overrides automatic manager selection and disables the older manual single-address sender. No CRM login is needed to receive these messages. Leave the variable completely unset for the original manager-based behaviour. Empty or invalid lists stop delivery. When using inbox distribution, remove retired mailboxes from this setting directly since account suspension does not remove email recipients.
+Set LEADS_REPORT_RECIPIENTS to the approved comma-separated corporate inboxes for both daily reports and missing-report reminders. This overrides automatic manager selection and disables the older manual single-address sender. No CRM login is needed to receive these messages. Leave the variable completely unset for the original manager-based behaviour. Empty or invalid lists stop delivery. When using inbox distribution, remove retired mailboxes from this setting directly since account suspension does not remove email recipients.
 
-Use ALLOWED_EMAILS for the exact CRM roster, ACHIEVED_STAFF_EMAILS for the three sales staff, and LEADS_MANAGERS and LEADS_IMPORTERS for the Bangsar lead manager alone. Map all four CSV names using LEADS_STAFF_MAP. Confirmed accounts must exist for each CRM user. A report submitted for email distribution before cutoff requires the PDF. The missing-report link is for forwarding to the lead manager. It grants no access.
+Use ALLOWED_EMAILS for the exact CRM roster, ACHIEVED_STAFF_EMAILS for the three sales staff, and LEADS_MANAGERS and LEADS_IMPORTERS for the Bangsar lead manager alone. Map all four CSV names using LEADS_STAFF_MAP. Confirmed accounts must exist for each CRM user. The missing-report link is for forwarding to the lead manager. It grants no access.
 
 Keep LEADS_DAILY_ENABLED=false while preparing master. Apply the production roster only after the code is released and access is verified. Never copy staging database credentials or seed data into production. This configuration assumes a Bangsar-only database and does not implement branch isolation.

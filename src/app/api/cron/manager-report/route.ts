@@ -1,3 +1,7 @@
+import {reportEmail} from "@/lib/report-email";
+import {leadsReport} from "@/lib/a4";
+import {dailyTotal} from "@/lib/daily";
+import type {Snapshot} from "@/lib/submission";
 import {prisma} from "@/lib/prisma";
 import {malaysiaDay} from "@/lib/assignments";
 import {emailAllowed} from "@/lib/email-access";
@@ -27,12 +31,11 @@ export async function GET(request:Request){
 
   const saved=await prisma.auditLog.findFirst({
     where:{action:"REPORT_SUBMITTED",createdAt:{lte:cutoff},detail:{path:["period"],equals:day+"_"+day}},
-    orderBy:{id:"desc"},select:{id:true}
+    orderBy:{id:"desc"},select:{id:true,detail:true}
   });
-  const attachment=saved&&await prisma.auditLog.findFirst({
-    where:{action:"REPORT_ATTACHMENT",detail:{path:["submissionId"],equals:saved.id}},select:{detail:true}
-  });
-  const content=(attachment?.detail as {content:string}|undefined)?.content;
+  const snapshot=(saved?.detail as {snapshot?:Snapshot}|undefined)?.snapshot;
+  const content=snapshot?reportEmail(leadsReport(snapshot.result.entries,day,
+    dailyTotal(snapshot.daily,"").leads,snapshot.result.missing.length,""),"https://"+host):undefined;
   const message=inboxes?inboxMessage(day,"https://"+host,!!saved,content):dailyMessage(day,"https://"+host,!!saved,content);
   let accepted=0,skipped=0;
   for(const email of targets){
@@ -47,7 +50,7 @@ export async function GET(request:Request){
     }
   }
   const failed=targets.length-accepted-skipped;
-  const result={day,accepted,failed,skipped,submitted:!!saved,attached:!!content};
+  const result={day,accepted,failed,skipped,submitted:!!saved,inline:!!content};
   console.info("Daily manager report",result);
   return Response.json(result,{status:failed||inboxes&&saved&&!content?502:200});
 }

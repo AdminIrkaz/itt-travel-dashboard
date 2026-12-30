@@ -39,13 +39,13 @@ test("retry uses one provider key per manager per day and private addressing",as
 });
 
 import {dailyMessage} from "../src/lib/manager-delivery.ts";
-test("only submitted reports carry a PDF, with a secure link fallback",()=>{
+test("only submitted reports carry inline HTML, with a secure link fallback",()=>{
   const args=["2027-01-04","https://example.test"];
-  const missing=dailyMessage(...args,false,"unused");
+  const missing=dailyMessage(...args,false,{html:"unused",text:"unused"});
   assert.match(missing.subject,/Missing/);
   assert.equal(missing.attachments,undefined);
-  const submitted=dailyMessage(...args,true,"dummy");
-  assert.equal(submitted.attachments[0].content,"dummy");
+  const submitted=dailyMessage(...args,true,{html:"dummy",text:"summary"});
+  assert.equal(submitted.html,"dummy");
   assert.match(submitted.text,/view=submitted/);
   assert.equal(dailyMessage(...args,true).attachments,undefined);
 });
@@ -62,9 +62,9 @@ test("email-only recipients do not get CRM roles and invalid overrides never fal
  assert.equal(reportInboxes(undefined),null);
  for(const value of ["","office@irkaz.com,","office@irkaz.com,other@example.com","test@irkaz.com.invalid"])assert.deepEqual(reportInboxes(value),[]);
 });
-test("distribution mode sends the PDF or an explicit exception",()=>{
+test("distribution mode sends inline HTML or an explicit exception",()=>{
  const args=["2027-01-04","https://example.test"];
- assert.equal(inboxMessage(...args,true,"pdf").attachments[0].content,"pdf");
+ assert.equal(inboxMessage(...args,true,{html:"body",text:"summary"}).html,"body");
  assert.match(inboxMessage(...args,true).subject,/unavailable/);
  assert.match(inboxMessage(...args,false).text,/Manager-only link/);
 });
@@ -75,12 +75,28 @@ test("outbound delivery retains the webhook ID without inbound configuration",as
   assert.equal(reply,undefined);
   let message;
   const receipt=await sendDaily("2027-01-04","office@example.test",
-    inboxMessage("2027-01-04","https://example.test",true,"sample-pdf"),
+    inboxMessage("2027-01-04","https://example.test",true,{html:"sample-html",text:"summary"}),
     {from:"reports@example.test",key:"dummy",reply},async(_,opts)=>{
       message=JSON.parse(opts.body);
       return Response.json({id:"delivery-1"});
     });
   assert.equal("reply_to" in message,false);
-  assert.equal(message.attachments[0].content,"sample-pdf");
+  assert.equal(message.html,"sample-html");
+  assert.equal(message.attachments,undefined);
   assert.deepEqual(receipt,{providerId:"delivery-1"});
+});
+
+import {reportEmail} from "../src/lib/report-email.ts";
+test("inline report escapes records and excludes private group keys in both formats",()=>{
+  const body=reportEmail({title:"Leads Report",period:"2027-01-04",caption:"Partial total",foot:"Malaysia time",
+    stats:[["Total Leads Ads","64"],["Deposit","3 pax"]],departures:"1 departure",
+    lines:[{heading:true,group:"private@example.test",label:"A & B <img>",value:"3 pax"},
+      {label:"16 June 2027",detail:"Premium · Triple",value:"3 pax"}]},"https://demo.example");
+  assert.ok(body.html.includes("https://demo.example/irkaz-logo.png"));
+  for(const part of ["4 Jan 2027","✓","linear-gradient","3 Pax"])assert.ok(body.html.includes(part));
+  assert.match(body.html,/A &amp; B &lt;img&gt;/);
+  for(const part of [body.html,body.text]){
+    assert.doesNotMatch(part,/private@example/);
+    for(const field of ["64","3 Pax","1 departure","Partial total","16 June 2027","Premium"])assert.ok(part.includes(field));
+  }
 });

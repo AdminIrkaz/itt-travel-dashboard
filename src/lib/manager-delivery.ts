@@ -24,19 +24,18 @@ export function reportInboxes(raw:string|undefined){
   return [...new Set(addresses)];
 }
 
-export function inboxMessage(day:string,origin:string,submitted:boolean,content?:string):DailyMessage{
+export function inboxMessage(day:string,origin:string,submitted:boolean,content?:{html:string;text:string}):DailyMessage{
   if(!submitted)return {
     subject:"Missing Leads Report · "+day,
     text:"No combined report was submitted by 6 PM Malaysia time. Please follow up with the lead manager.\nManager-only link to forward: "+origin+"/reports?date="+day
   };
   if(!content)return {
-    subject:"Leads Report PDF unavailable · "+day,
-    text:"The report was submitted, but the PDF is unavailable. Please request a copy from the lead manager."
+    subject:"Leads Report unavailable · "+day,
+    text:"The report was submitted, but the report details are unavailable. Please request a copy from the lead manager."
   };
   return {
     subject:"Irkaz Leads Report · "+day,
-    text:"Please find the combined daily Leads Report attached for "+day+".",
-    attachments:[{filename:"Irkaz-Leads-"+day+".pdf",content}]
+    ...content
   };
 }
 
@@ -50,7 +49,7 @@ export function replyAddress(id:string,env:NodeJS.ProcessEnv=process.env){
   return "reply+"+token+"@"+env.LEADS_INBOUND_DOMAIN;
 }
 
-export type DailyMessage={subject:string;text:string;attachments?:{filename:string;content:string}[]};
+export type DailyMessage={subject:string;text:string;html?:string};
 
 // Reuse the exact request body and provider key after a timeout or rate limit.
 export async function sendDaily(day:string,to:string,message:DailyMessage,config:{from:string;key:string;reply?:string},request=fetch){
@@ -72,7 +71,7 @@ export async function sendDaily(day:string,to:string,message:DailyMessage,config
   return false;
 }
 
-export function dailyMessage(day:string,origin:string,submitted:boolean,content?:string):DailyMessage{
+export function dailyMessage(day:string,origin:string,submitted:boolean,content?:{html:string;text:string}):DailyMessage{
   const link=origin+"/reports?date="+day+"&end="+day+(submitted?"&view=submitted":"");
   if(!submitted)return {
     subject:"Missing Leads Report · "+day,
@@ -80,7 +79,7 @@ export function dailyMessage(day:string,origin:string,submitted:boolean,content?
   };
   return {
     subject:"Irkaz Leads Report · "+day,
-    text:"Combined report submitted by 6 PM Malaysia time. Sign in to review the report.\n"+link,
-    ...(content?{attachments:[{filename:"Irkaz-Leads-"+day+".pdf",content}]}:{})
+    html:content?.html,
+    text:(content?.text??"Combined report submitted by 6 PM Malaysia time.")+"\n"+link
   };
 }
