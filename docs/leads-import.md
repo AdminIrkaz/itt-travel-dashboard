@@ -12,7 +12,7 @@ Fetch origin with tags and push the feature branch. Run `npm run pr:staging -- "
 
 ## Email manager
 
-Email manager previews the selected report as an A4 PDF. Preview cannot send email. For future live delivery configure LEADS_MANAGER_EMAIL (one approved address), LEADS_FROM_EMAIL (verified sender) and RESEND_API_KEY server-side. Only addresses in LEADS_MANAGERS can view the management report and send it. Import rights are independent. Delivery requires an explicit Send to manager action. The server rebuilds totals from saved records at send time and sends the PDF through Resend. Identical requests use a provider idempotency key. No contact CSV is attached.
+Email manager previews the selected report as an inline HTML email. Preview cannot send email. For future live delivery configure LEADS_MANAGER_EMAIL (one approved address), LEADS_FROM_EMAIL (verified sender) and RESEND_API_KEY server-side. Only addresses in LEADS_MANAGERS can view the management report and send it. Import rights are independent. Delivery requires an explicit Send to manager action. The server rebuilds totals from saved records at send time and sends HTML and plain text through Resend. Identical requests use a provider idempotency key. No contact CSV is attached.
 
 ## Staff log and manager report
 
