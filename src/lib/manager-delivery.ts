@@ -24,10 +24,10 @@ export function reportInboxes(raw:string|undefined){
   return [...new Set(addresses)];
 }
 
-export function inboxMessage(day:string,origin:string,submitted:boolean,content?:{html:string;text:string}):DailyMessage{
+export function inboxMessage(day:string,origin:string,submitted:boolean,content?:{html:string;text:string},cutoff="6 PM"):DailyMessage{
   if(!submitted)return {
     subject:"Missing Leads Report · "+day,
-    text:"No combined report was submitted by 6 PM Malaysia time. Please follow up with the lead manager.\nManager-only link to forward: "+origin+"/reports?date="+day
+    text:"No combined report was submitted by "+cutoff+" Malaysia time. Please follow up with the lead manager.\nManager-only link to forward: "+origin+"/reports?date="+day
   };
   if(!content)return {
     subject:"Leads Report unavailable · "+day,
