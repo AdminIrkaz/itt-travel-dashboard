@@ -1,5 +1,5 @@
 import {zipSync} from "fflate";
-import {paginate,printDensity,type PrintLine} from "./print-pages";
+import {dashboardLayout,paginate,printDensity,type PrintLine} from "./print-pages";
 import {salesMetrics,type Cabin} from "./metrics";
 import type {ClientRow} from "./departures";
 import type {summary} from "./report";
@@ -16,7 +16,31 @@ type Report={
 export function dashboardReport(rows:ClientRow[],cabin:Cabin,filters:string):Report {
   const m=salesMetrics(rows,cabin);
   const date=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Kuala_Lumpur"}).format(new Date());
-  const groups=[...new Set([...rows.map(r=>r.departure.slice(0,4)),...rows.map(r=>r.status)])];
+  const sorted=[...rows].sort((a,b)=>a.departure.localeCompare(b.departure)||a.id-b.id);
+  const months=new Map<string,ClientRow[]>();
+  for(const row of sorted){
+    const key=row.departure.slice(0,7);
+    if(!months.has(key))months.set(key,[]);
+    months.get(key)!.push(row);
+  }
+  const lines:PrintLine[]=[];
+  let number=0;
+  for(const [key,trips] of months){
+    const month=new Date(key+"-01T00:00:00Z").toLocaleDateString("en-GB",{month:"long",year:"numeric",timeZone:"UTC"});
+    const subtotal=salesMetrics(trips,cabin);
+    lines.push({heading:true,label:month,detail:trips.length+(trips.length===1?" departure":" departures"),
+      value:count(subtotal.achieved)+" / "+count(subtotal.target)});
+    trips.forEach((r,i)=>{
+      const t=salesMetrics([r],cabin);
+      lines.push({
+        label:day(r.departure)+"   ·   "+r.pkg,
+        detail:[r.sector,r.flight,r.status,r.ret?"Return "+day(r.ret):""].filter(Boolean).join("   ·   "),
+        value:count(t.achieved)+" / "+count(t.target),
+        note:t.percent===null?"—":t.percent+"% achieved",
+        position:{overall:++number,monthly:i+1,balance:t.balance}
+      });
+    });
+  }
   return {
     title:"Umrah Sales Dashboard",period:[day(date),cabin==="All"?"All categories":cabin,filters].filter(Boolean).join("   /   "),
     filename:"Irkaz-Dashboard-"+date,goal:m,
@@ -24,15 +48,7 @@ export function dashboardReport(rows:ClientRow[],cabin:Cabin,filters:string):Rep
       [m.balance<0?"Above target":"Seats remaining",count(Math.abs(m.balance))],["Below 50%",count(m.watch)]],
     caption:rows.length+" departures   /   Achieved by target",
     foot:"All figures reflect the selected filters and seat category.",
-    lines:[...groups.map(label=>{
-      const subset=rows.filter(r=>r.status===label||r.departure.startsWith(label));
-      const g=salesMetrics(subset,cabin);
-      return {label,detail:subset.length+" departures",value:count(g.achieved)+" / "+count(g.target),note:g.percent===null?"—":g.percent+"%"};
-    }),...rows.map(r=>{
-      const t=salesMetrics([r],cabin);
-      return {label:day(r.departure)+"   ·   "+r.pkg,detail:[r.sector,r.flight,r.status,r.ret?"Return "+day(r.ret):""].filter(Boolean).join("   ·   "),
-        value:count(t.achieved)+" / "+count(t.target),note:t.percent===null?"—":t.percent+"% achieved"};
-    })]
+    lines
   };
 }
 
@@ -54,10 +70,14 @@ export function leadsReport(entries:ReturnType<typeof summary>["entries"],period
 
 export async function exportPages(report:Report, logo:HTMLImageElement, receive:(blob:Blob,name:string)=>void){
   const canvas=document.createElement("canvas");
-  canvas.width=2480; canvas.height=3508;
+  const top=report.goal?632:474;
+  const {height,scale,rowHeight,pages}=report.goal?dashboardLayout(report.lines):
+    {height:1754,scale:2,rowHeight:82,pages:paginate(report.lines,top)};
+  canvas.width=Math.ceil(1240*scale);
+  canvas.height=Math.ceil(height*scale);
   const c=canvas.getContext("2d");
   if(!c)throw new Error("Canvas unavailable");
-  c.scale(2,2);
+  c.scale(scale,scale);
   const box=(x:number,y:number,w:number,h:number,color:string,r=16)=>{
     c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();
   };
@@ -65,11 +85,9 @@ export async function exportPages(report:Report, logo:HTMLImageElement, receive:
     c.font=(bold?"700 ":"400 ")+size+"px Arial, sans-serif";
     c.fillStyle=color;c.textAlign=right?"right":"left";c.fillText(s,x,y,width);
   };
-  const top=report.goal?632:474;
-  const pages=paginate(report.lines,top);
   const files:Record<string,Uint8Array<ArrayBuffer>>={};
   for(const [index,page] of pages.entries()){
-    box(0,0,1240,1754,"white",0);
+    box(0,0,1240,height,"white",0);
     box(72,66,1096,6,gold,0);
     c.drawImage(logo,78,98,104,120);
     text("IRKAZ    /    TRAVEL & TOURS",214,123,18,840,green,true);
@@ -106,7 +124,19 @@ export async function exportPages(report:Report, logo:HTMLImageElement, receive:
     text(report.caption,76,top-24,24,1080,green,true);
     if(!page.length)text("No matching records for this selection.",76,top+55,24,980,muted);
     page.forEach((line,i)=>{
-      const y=top+i*82;
+      const y=top+i*rowHeight;
+      if(line.position){
+        if(line.position.monthly%2===1)box(72,y,1096,80,pale,10);
+        text("#"+line.position.overall,92,y+33,20,62,green,true);
+        text("M"+line.position.monthly,92,y+62,17,62,muted);
+        text(line.label,168,y+33,24,590,ink,true);
+        text(line.detail,168,y+62,19,590,muted);
+        text("Balance",874,y+33,18,100,muted,false,true);
+        text(count(line.position.balance),874,y+62,21,100,ink,true,true);
+        text(line.value,1140,y+33,25,240,green,true,true);
+        text(line.note??"",1140,y+62,19,240,muted,false,true);
+        return;
+      }
       if(line.heading)box(72,y,1096,80,green,12);
       else if(i%2===0)box(72,y,1096,80,pale,10);
       const x=line.group&&!line.heading?132:96;
@@ -115,9 +145,10 @@ export async function exportPages(report:Report, logo:HTMLImageElement, receive:
       text(line.value,1140,y+(line.note?33:49),25,246,line.heading?"white":green,true,true);
       if(line.note)text(line.note,1140,y+62,19,246,muted,false,true);
     });
-    box(72,1652,1096,2,gold,0);
-    text(report.foot,72,1690,18,920,muted);
-    text((index+1)+" / "+pages.length,1168,1690,20,130,green,true,true);
+    box(72,height-102,1096,2,gold,0);
+    text(report.foot,72,height-64,18,920,muted);
+    if(report.goal)text("# Overall   ·   M Monthly",1168,height-64,18,260,green,true,true);
+    else text((index+1)+" / "+pages.length,1168,height-64,20,130,green,true,true);
     const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("PNG failed")),"image/png"));
     files[report.filename+"-"+String(index+1).padStart(2,"0")+".png"]=printDensity(new Uint8Array(await blob.arrayBuffer()));
   }

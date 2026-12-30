@@ -1,5 +1,5 @@
 // Canvas units are half the output resolution. Reserve the last 120 for the footer.
-export type PrintLine = {label:string; detail:string; value:string; note?:string; group?:string; heading?:boolean};
+export type PrintLine = {label:string; detail:string; value:string; note?:string; group?:string; heading?:boolean; position?:{overall:number; monthly:number; balance:number}};
 export function paginate(lines:PrintLine[], top:number) {
   const pages:PrintLine[][]=[[]];
   let y=top;
@@ -39,4 +39,13 @@ export function printDensity(bytes:Uint8Array){
     i+=view.getUint32(i)+12;
   }
   throw new Error("Invalid PNG");
+}
+
+export function dashboardLayout(lines:PrintLine[]){
+  const top=632;
+  const rowHeight=82;
+  const height=top+Math.max(1,lines.length)*rowHeight+142;
+  // Keep a continuous dashboard within common mobile canvas limits.
+  const scale=Math.min(2,8192/height,Math.sqrt(15_000_000/(1240*height)));
+  return {height,scale,rowHeight,pages:[lines]};
 }

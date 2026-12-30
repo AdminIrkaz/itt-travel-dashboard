@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {paginate,printDensity} from "../src/lib/print-pages.ts";
+import {dashboardLayout,paginate,printDensity} from "../src/lib/print-pages.ts";
 import {profileData,displayName} from "../src/lib/profile.ts";
 
 test("keep a staff heading with the first sale and repeat it on later pages",()=>{
@@ -13,9 +13,15 @@ test("keep a staff heading with the first sale and repeat it on later pages",()=
   assert.ok(pages.every(p=>p.length<=14 && p[0].heading && !p.at(-1).heading));
   assert.deepEqual(pages.flat().filter(r=>!r.heading),rows.filter(r=>!r.heading));
 });
-test("dashboard page limits and empty results",()=>{
-  assert.deepEqual(paginate([],632),[[]]);
-  assert.deepEqual(paginate(Array(25).fill({}),632).map(p=>p.length),[12,12,1]);
+test("dashboard keeps all months in one mobile-sized canvas",()=>{
+  for(const n of [0,38,67,91,250]){
+    const lines=Array.from({length:n},(_,i)=>({label:String(i),value:"",detail:""}));
+    const {height,scale,pages,rowHeight}=dashboardLayout(lines);
+    assert.deepEqual(pages,[lines]);
+    assert.ok(height>=632+n*rowHeight+102);
+    assert.ok(Math.ceil(height*scale)<=8192);
+    assert.ok(Math.ceil(height*scale)*Math.ceil(1240*scale)<16_000_000);
+  }
 });
 test("insert the print density once and preserve image bytes",()=>{
   const png=new Uint8Array(45);

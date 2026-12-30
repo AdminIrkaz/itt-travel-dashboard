@@ -34,6 +34,6 @@ export default function PngButton({build,card}:{card?:React.RefObject<HTMLElemen
     }finally{setBusy(false);}
   }
   return <><button type="button" className="btn" onClick={download} disabled={busy}
-    title="A4 PNG · Multiple pages download as a ZIP">{busy?"Preparing…":"↓ Download PNG"}</button>
+    title={card?"A4 PNG · Multiple pages download as a ZIP":"One PNG · Departures grouped by month"}>{busy?"Preparing…":"↓ Download PNG"}</button>
     {error&&<span role="alert">Export failed. Try a smaller selection.</span>}</>;
 }
