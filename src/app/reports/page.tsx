@@ -1,3 +1,5 @@
+import {clock} from "@/lib/report-time";
+import {timeForDay} from "@/lib/report-schedule";
 import {enabled} from "@/lib/manager-delivery";
 import {fingerprint,type Snapshot} from "@/lib/submission";
 import {canManageReports,canImport,stagingTarget} from "@/lib/import-access";
@@ -38,7 +40,7 @@ export default async function Reports({searchParams}:{searchParams:Promise<{date
     const snapshot=viewing?previous.snapshot:await loadReport(date,end,manager?undefined:user.email);
     const {daily,result,labels}=snapshot;
     const hash=manager&&end<=today?fingerprint(date,end,snapshot):"";
-    const submission=manager?{scheduled:enabled(process.env)&&date===today&&end===today,hash,viewing,submitted:previous?.hash===hash,
+    const submission=manager?{scheduled:enabled(process.env)&&date===today&&end===today?clock(await timeForDay(today)):undefined,hash,viewing,submitted:previous?.hash===hash,
       savedAt:saved?.createdAt.toLocaleString("en-GB",{timeZone:"Asia/Kuala_Lumpur"})}:undefined;
     return <div className="crm"><Sidebar email={user.email} report/>
       <Report submission={submission} delivery={process.env.LEADS_REPORT_RECIPIENTS===undefined&&!!(process.env.LEADS_MANAGER_EMAIL&&process.env.RESEND_API_KEY&&process.env.LEADS_FROM_EMAIL)&&process.env.VERCEL_ENV==="production"} manager={manager} log={false} staff={null} labels={labels} importer="" daily={daily} owner={user.email.toLowerCase()} today={today} key={date+end} date={date} end={end} data={result}/>

@@ -1,6 +1,8 @@
 # Daily manager report
 
-Vercel Cron calls GET /api/cron/manager-report at 10:00 UTC (18:00 Malaysia) every day, including weekends. Cron runs only on production deployments. Choose a Vercel plan with minute-level scheduling if the hour-wide Hobby execution window is unacceptable. Inbox arrival depends on the email provider.
+Managers use **Automation** in the sidebar to choose a daily Malaysia time in 15-minute steps. The default is 6 PM. Changes take effect the following Malaysia day. The latest REPORT_SCHEDULE audit entry before local midnight controls the cutoff. The earliest choice is 12:15 AM so a same-day submission is possible.
+
+Vercel Cron checks GET /api/cron/manager-report every 15 minutes on production. This requires a Vercel plan supporting subdaily cron jobs. Scheduled delivery occurs on the first check at or after the cutoff, including weekends. Provider acceptance is recorded separately for each inbox and day, so later checks skip recipients already accepted. Inbox arrival depends on the provider.
 
 ## Before enabling
 
@@ -8,12 +10,12 @@ Vercel Cron calls GET /api/cron/manager-report at 10:00 UTC (18:00 Malaysia) eve
 2. Verify the sender domain in Resend, including SPF and DKIM. Set LEADS_FROM_EMAIL and RESEND_API_KEY in Vercel Production. Set CRON_SECRET to a long random secret. Never expose it to the browser.
 3. For Bangsar, verify LEADS_REPORT_RECIPIENTS separately from LEADS_MANAGERS. Only the three distribution addresses receive daily emails. Unset LEADS_MANAGER_EMAIL. Confirm the manager and three staff accounts are active in Supabase. Keep LEADS_DAILY_ENABLED=false until approved.
 4. After approval, set LEADS_DAILY_ENABLED=true and redeploy production before the first submission. Check Vercel Cron Jobs and confirm VERCEL_PROJECT_PRODUCTION_URL resolves to the login page.
-5. Import the CSV and submit today's combined report by 17:55 Malaysia time. Only the latest single-day submission by 18:00 counts. A weekly submission does not qualify. Missing submissions produce a reminder. After-cutoff edits do not trigger another send.
-6. Check Vercel logs for accepted, skipped and failed counts. Alert on errors or a missing run by 18:10 on a minute-level plan. Check Resend for actual delivery, bounces and spam complaints. A successful API response indicates acceptance only.
+5. Import the CSV and submit today's combined report before the displayed cutoff. Only the latest single-day submission by the cutoff counts. A weekly submission does not qualify. Missing submissions produce a reminder. After-cutoff edits do not trigger another send.
+6. Check Vercel logs for accepted, skipped and failed counts. Alert on errors or a missing run within 15 minutes after the cutoff. Check Resend for actual delivery, bounces and spam complaints. A successful API response indicates acceptance only.
 
 ## Recovery
 
-The job retries transient provider failures twice. Vercel does not automatically replay missed jobs. Use Run in Vercel Cron Jobs after correcting a configuration or provider failure on the same Malaysia day after 18:00. Successful recipients are skipped. Recheck the distribution list before replay. Pause by setting LEADS_DAILY_ENABLED=false and redeploying.
+The job retries transient provider failures twice. Vercel does not automatically replay missed jobs. Use Run in Vercel Cron Jobs after correcting a configuration or provider failure on the same Malaysia day after the cutoff. Successful recipients are skipped. Recheck the distribution list before replay. Pause by setting LEADS_DAILY_ENABLED=false and redeploying.
 
 Daily emails render the saved REPORT_SUBMITTED snapshot inline as HTML with a plain-text alternative. The scheduler uses the latest submission at the cutoff. Historical PDF records are ignored.
 

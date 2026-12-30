@@ -1,0 +1,30 @@
+.automation{max-width:1090px;margin:auto;padding:40px clamp(16px,4vw,54px);overflow-wrap:anywhere}
+.automation :is(h1,h2,h3,p){margin:0}
+.automation h1{font-size:var(--title);letter-spacing:-.035em}
+.automation h2{font-size:19px;letter-spacing:-.02em}
+.automation p{color:var(--muted);margin-top:6px;line-height:1.65}
+.automation a{color:var(--blue);font-weight:650;text-decoration:none}
+.automation a:hover{text-decoration:underline}
+.automation header,.automation .scheduleHero,.scheduleActions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.automation header{justify-content:space-between}
+.automation .scheduleHero{background:#005341;color:white;border-radius:18px;border-top:4px solid #d3a137;gap:24px 6%;padding:26px 4%;margin:24px 0 18px}
+.scheduleHero span{color:#d8ece4;font-weight:550}
+.scheduleHero strong{display:block;font-size:clamp(23px,3vw,34px);letter-spacing:-.03em}
+.scheduleHero div+div{border-left:1px solid #ffffff47;padding-left:6%}
+.scheduleHero b{margin-left:auto;padding:7px 13px;border-radius:30px;color:#fff1c5;background:#ffffff16;font-size:13px}
+.automationColumns{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.automationColumns section{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.3vw,30px);box-shadow:var(--shadow)}
+.automation fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0;border:0;padding:0;min-width:0}
+.automation label{font-size:13px;font-weight:600}
+.automation select{display:block;width:100%;margin-top:6px;padding:12px 6px;background:var(--pale);border:1px solid #bbd4ca;border-radius:9px;color:var(--ink);font-size:17px;cursor:pointer}
+.automation button:disabled{opacity:.55;cursor:default}
+.automation .btn{padding:10px 12px}
+.automation [role=status]:empty{display:none}
+.automation [role=status]{font-weight:550;color:var(--ink)}
+.automation small{display:block;color:var(--muted);font-size:12px;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.automation h3{margin-top:18px;font-size:14px}
+.automation ul{padding:0 0 0 18px;line-height:1.9;margin:6px 0}
+.automation li::marker{color:var(--blue)}
+.automation section a{display:inline-block;margin-top:16px}
+@media(max-width:970px){.automationColumns{grid-template-columns:1fr}}
+@media(max-width:620px){.automation{padding-top:20px}.automation .scheduleHero{margin-top:18px;gap:14px 6%;padding:20px 6%}.scheduleHero b{margin:0}.scheduleActions{gap:8px}.scheduleActions button{flex:auto;font-size:13px}}
