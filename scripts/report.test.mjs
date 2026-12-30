@@ -38,7 +38,7 @@ test("combine nonconsecutive credits by staff and trip ID while keeping same-day
 
 import {auditSales,unassigned} from "../src/lib/report.ts";
 import {personalReport} from "../src/lib/management.ts";
-test("older audit increases appear in combined totals without giving editor sales credit",()=>{
+test("an unidentified or non-manager editor does not receive automatic credit",()=>{
  const editor="manager@example.test",creditEmail="staff@example.test";
  const update=(id,detail,action="UPDATED")=>({id,actorEmail:editor,action,departureId:7,detail:{departure:"2027-02-08",pkg:"Premium",...detail}});
  const result=auditSales([
@@ -49,9 +49,34 @@ test("older audit increases appear in combined totals without giving editor sale
    update(5,{creditEmail,message:"Achieved FIT: 1 → 2 · Achieved credit: "+creditEmail}),
    update(6,{message:"Achieved E: 1 → 11"},"REMOVED"),
    update(7,{message:"Package: old → name; Achieved E: 0 → 20"}),
- ]);
+ ],()=>false);
  assert.equal(result.total,6);
  assert.equal(result.entries.find(x=>x.email===unassigned).pax,3);
  assert.equal(personalReport([],result,editor).result.total,0);
  assert.equal(personalReport([],result,creditEmail).result.total,3);
+});
+
+test("29 Dec report defaults unassigned manager increases to the editor and keeps explicit credit",()=>{
+  const manager="lead.manager@example.test",staff="agent@example.test";
+  const sales=auditSales([
+    {id:1,actorEmail:manager,action:"UPDATED",departureId:38,detail:{
+      departure:"2027-03-19",creditEmail:staff,pax:4,roomType:"Quad"}},
+    {id:2,actorEmail:manager.toUpperCase(),action:"UPDATED",departureId:39,detail:{
+      departure:"2027-03-26",message:"Achieved E: 10 → 12"}},
+    {id:3,actorEmail:manager,action:"UPDATED",departureId:39,detail:{
+      departure:"2027-03-26",message:"Achieved E: 12 → 11"}}
+  ],email=>email===manager);
+  assert.equal(sales.total,6);
+  assert.deepEqual(sales.entries.map(e=>[e.departureId,e.email,e.pax]),[[38,staff,4],[39,manager,2]]);
+  assert.equal(sales.entries[1].name,"Lead Manager");
+  assert.equal(personalReport([],sales,staff).result.total,4);
+});
+test("structured unassigned increases from a manager combine with their own credits",()=>{
+  const actorEmail="lead@example.test";
+  const rows=["",actorEmail].map((creditEmail,id)=>({id,actorEmail,action:"ADDED",departureId:39,
+    detail:{creditEmail,departure:"2027-03-26",pax:1}}));
+  const sales=auditSales(rows,email=>email===actorEmail);
+  assert.equal(sales.entries.length,1);
+  assert.equal(sales.entries[0].email,actorEmail);
+  assert.equal(sales.entries[0].pax,2);
 });
