@@ -150,6 +150,20 @@ export async function exportPages(report:Report, logo:HTMLImageElement, receive:
     if(report.goal)text("# Overall   ·   M Monthly",1168,height-64,18,260,green,true,true);
     else text((index+1)+" / "+pages.length,1168,height-64,20,130,green,true,true);
     const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("PNG failed")),"image/png"));
+    if(report.goal){
+      canvas.width=0;
+      const {PDFDocument,PageSizes}=await import("pdf-lib");
+      const pdf=await PDFDocument.create();
+      pdf.setTitle(report.title);
+      const image=await pdf.embedPng(await blob.arrayBuffer());
+      // Keep A4 width for typical reports and stay within the PDF page size limit.
+      const ratio=image.height/image.width;
+      const width=Math.min(PageSizes.A4[0],14400/ratio);
+      const sheet=pdf.addPage([width,width*ratio]);
+      sheet.drawImage(image,{x:0,y:0,...sheet.getSize()});
+      receive(new Blob([new Uint8Array(await pdf.save())],{type:"application/pdf"}),report.filename+".pdf");
+      return;
+    }
     files[report.filename+"-"+String(index+1).padStart(2,"0")+".png"]=printDensity(new Uint8Array(await blob.arrayBuffer()));
   }
   canvas.width=0;
