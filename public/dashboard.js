@@ -5,15 +5,18 @@ metricsHost.dispatchEvent(new Event('tripsChanged'));
 $('footTotal').textContent=`Schedule target ${target.toLocaleString()} · Achieved ${achieved.toLocaleString()}`}
 function openModal(r){editing=r?.id??null;$('editForm').reset();$('modalTitle').textContent=r?'Update departure':'Add departure';const f=$('editForm');
 const credit=f.elements.creditEmail;
-credit.replaceChildren(new Option('Select staff email',''));
-for(const email of JSON.parse($('authInfo').dataset.staff)) credit.add(new Option(email,email));
+const auth=$('authInfo').dataset;
+const self=auth.manager==='true'?auth.email.trim().toLowerCase():'';
+credit.labels[0].textContent=self?'Assign to · Choose staff for absence or correction':'Staff email for this increase';
+credit.replaceChildren(new Option(self?'Myself · '+self:'Select staff email',self));
+for(const email of JSON.parse(auth.staff)) if(email!==self)credit.add(new Option(email,email));
 function updateCredit(){
   const needed=+f.elements.achievedE.value>(r?.ae??0)
     || +f.elements.achievedB.value>(r?.ab??0)
     || +f.elements.achievedFIT.value>(r?.af??0);
   $('creditField').style.display=needed?'':'none';
   credit.required=needed;
-  if(!needed){credit.value='';f.elements.roomType.value='';}
+  if(!needed){credit.value=self;f.elements.roomType.value='';}
 }
 f.oninput=updateCredit;
 updateCredit();

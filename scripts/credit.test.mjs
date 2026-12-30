@@ -28,3 +28,14 @@ test("dedicated roster overrides login list", () => {
   process.env.ACHIEVED_STAFF_EMAILS = " AGENT@example.test,agent@example.test";
   assert.deepEqual(staffEmails(actor), [staff]);
 });
+
+test("a manager can record their own sale or cover an absent salesperson",()=>{
+  process.env.ACHIEVED_STAFF_EMAILS=staff;
+  assert.deepEqual(staffEmails(actor,true),[staff,actor]);
+  for(const selection of [actor,undefined,""])assert.equal(creditFor(counts,null,selection,actor,true),actor);
+  const next={...counts,achievedE:2};
+  assert.equal(creditFor(next,counts,staff,actor,true),staff);
+  assert.equal(creditFor(counts,counts,staff,actor,true),null);
+  assert.throws(()=>creditFor(next,counts,"other@example.test",actor,true),/Select/);
+  assert.throws(()=>creditFor(next,counts,actor,actor,false),/Select/);
+});

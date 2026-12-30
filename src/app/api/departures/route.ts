@@ -1,3 +1,4 @@
+import { canManageReports } from "@/lib/import-access";
 import { saveError } from "@/lib/save-error";
 import { creditFor } from "@/lib/credit";
 import { NextResponse } from "next/server";
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
   }
   let creditEmail;
   try {
-    creditEmail = creditFor(data, null, body.creditEmail, user.email);
+    creditEmail = creditFor(data, null, body.creditEmail, user.email, canManageReports(user.email));
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 400 });
   }
