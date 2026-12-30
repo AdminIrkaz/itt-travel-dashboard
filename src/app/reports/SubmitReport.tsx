@@ -1,13 +1,13 @@
 "use client";
 import {useState} from "react";
 import {submitReport} from "./submit";
-export type Submission={scheduled?:string;hash:string;submitted:boolean;savedAt?:string;viewing:boolean};
+export type Submission={scheduled?:boolean;hash:string;submitted:boolean;savedAt?:string;viewing:boolean};
 export default function SubmitReport({date,end,state,dirty}:{date:string;end:string;state:Submission;dirty:boolean}){
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const base="/reports?date="+date+"&end="+end;
   return <div className="submitReport">
-    {state.scheduled&&<p>Designated recipients receive the latest submission as of {state.scheduled} Malaysia time. Later changes stay in the dashboard.</p>}
+    {state.scheduled&&<p>Designated recipients receive the latest submission as of 6 PM Malaysia time. Later changes stay in the dashboard.</p>}
     {!state.viewing&&<button disabled={busy||dirty||state.submitted||!state.hash} onClick={async()=>{
       setBusy(true);
       try{
