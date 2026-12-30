@@ -5,9 +5,9 @@ import {canManageReports} from "../src/lib/import-access.ts";
 import {emailAllowed} from "../src/lib/email-access.ts";
 import {readFileSync} from "node:fs";
 
-test("daily schedule is 18:00 Malaysia, protected and disabled on preview",()=>{
+test("scheduler checks every 15 minutes, protected and disabled on preview",()=>{
   const config=JSON.parse(readFileSync("vercel.json","utf8"));
-  assert.deepEqual(config.crons,[{path:"/api/cron/manager-report",schedule:"0 10 * * *"}]);
+  assert.deepEqual(config.crons,[{path:"/api/cron/manager-report",schedule:"*/15 * * * *"}]);
   assert.equal(cronAuthorized("Bearer undefined",undefined),false);
   assert.equal(cronAuthorized("Bearer nope","test"),false);
   assert.ok(cronAuthorized("Bearer test","test"));

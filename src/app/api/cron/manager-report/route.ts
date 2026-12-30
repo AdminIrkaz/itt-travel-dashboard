@@ -1,3 +1,5 @@
+import {timeForDay} from "@/lib/report-schedule";
+import {clock,cutoffFor} from "@/lib/report-time";
 import {reportEmail} from "@/lib/report-email";
 import {leadsReport} from "@/lib/a4";
 import {dailyTotal} from "@/lib/daily";
@@ -19,7 +21,8 @@ export async function GET(request:Request){
   if(!key||!from||!host)return Response.json({error:"Missing delivery configuration"},{status:503});
 
   const now=new Date(),day=malaysiaDay(now);
-  const cutoff=new Date(day+"T18:00:00+08:00");
+  const time=await timeForDay(day);
+  const cutoff=cutoffFor(day,time);
   if(now<cutoff)return Response.json({beforeCutoff:true});
 
   const accounts=inboxes?[]:await prisma.$queryRaw<{email:string}[]>`
@@ -36,7 +39,7 @@ export async function GET(request:Request){
   const snapshot=(saved?.detail as {snapshot?:Snapshot}|undefined)?.snapshot;
   const content=snapshot?reportEmail(leadsReport(snapshot.result.entries,day,
     dailyTotal(snapshot.daily,"").leads,snapshot.result.missing.length,""),"https://"+host):undefined;
-  const message=inboxes?inboxMessage(day,"https://"+host,!!saved,content):dailyMessage(day,"https://"+host,!!saved,content);
+  const message=(inboxes?inboxMessage:dailyMessage)(day,"https://"+host,!!saved,content,clock(time));
   let accepted=0,skipped=0;
   for(const email of targets){
     const id=deliveryKey(day,email);
