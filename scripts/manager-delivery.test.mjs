@@ -91,10 +91,12 @@ test("inline report escapes records and excludes private group keys in both form
   const body=reportEmail({title:"Leads Report",period:"2027-01-04",caption:"Partial total",foot:"Malaysia time",
     stats:[["Total Leads Ads","64"],["Deposit","3 pax"]],departures:"1 departure",
     lines:[{heading:true,group:"private@example.test",label:"A & B <img>",value:"3 pax"},
-      {label:"16 June 2027",detail:"Premium · Triple",value:"3 pax"}]});
+      {label:"16 June 2027",detail:"Premium · Triple",value:"3 pax"}]},"https://demo.example");
+  assert.ok(body.html.includes("https://demo.example/irkaz-logo.png"));
+  for(const part of ["4 Jan 2027","✓","linear-gradient","3 Pax"])assert.ok(body.html.includes(part));
   assert.match(body.html,/A &amp; B &lt;img&gt;/);
   for(const part of [body.html,body.text]){
     assert.doesNotMatch(part,/private@example/);
-    for(const field of ["64","3 pax","1 departure","Partial total","16 June 2027","Premium"])assert.ok(part.includes(field));
+    for(const field of ["64","3 Pax","1 departure","Partial total","16 June 2027","Premium"])assert.ok(part.includes(field));
   }
 });

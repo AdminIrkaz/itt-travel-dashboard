@@ -58,8 +58,8 @@ export function leadsReport(entries:ReturnType<typeof summary>["entries"],period
   for(const group of new Set(entries.map(e=>e.email))){
     const items=entries.filter(e=>e.email===group);
     lines.push({group,heading:true,label:items[0].name.includes("@")?"Salesperson":items[0].name,detail:"Deposits",value:count(items.reduce((n,e)=>n+e.pax,0))+" pax"});
-    for(const e of items)lines.push({group,label:day(e.departure)+"   ·   "+e.pkg,
-      detail:[e.sector,e.room].filter(Boolean).join("   ·   "),value:count(e.pax)+" pax"});
+    for(const e of items)lines.push({group,label:day(e.departure),
+      detail:[e.pkg,e.sector,e.room,e.departureId&&"#"+e.departureId].filter(Boolean).join("   ·   "),value:count(e.pax)+" pax"});
   }
   return {
     title:"Leads Report",departures:trips+(trips===1?" departure":" departures"),period:filter?period+"   /   "+filter:period,filename:"Irkaz-Leads-"+period.replaceAll(" ","-"),

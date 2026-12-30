@@ -35,7 +35,7 @@ export async function GET(request:Request){
   });
   const snapshot=(saved?.detail as {snapshot?:Snapshot}|undefined)?.snapshot;
   const content=snapshot?reportEmail(leadsReport(snapshot.result.entries,day,
-    dailyTotal(snapshot.daily,"").leads,snapshot.result.missing.length,"")):undefined;
+    dailyTotal(snapshot.daily,"").leads,snapshot.result.missing.length,""),"https://"+host):undefined;
   const message=inboxes?inboxMessage(day,"https://"+host,!!saved,content):dailyMessage(day,"https://"+host,!!saved,content);
   let accepted=0,skipped=0;
   for(const email of targets){
