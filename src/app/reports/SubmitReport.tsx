@@ -2,7 +2,7 @@
 import {useState} from "react";
 import {submitReport} from "./submit";
 export type Submission={scheduled?:boolean;hash:string;submitted:boolean;savedAt?:string;viewing:boolean};
-export default function SubmitReport({card,date,end,state,dirty}:{card:React.RefObject<HTMLElement|null>;date:string;end:string;state:Submission;dirty:boolean}){
+export default function SubmitReport({date,end,state,dirty}:{date:string;end:string;state:Submission;dirty:boolean}){
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const base="/reports?date="+date+"&end="+end;
@@ -11,15 +11,7 @@ export default function SubmitReport({card,date,end,state,dirty}:{card:React.Ref
     {!state.viewing&&<button disabled={busy||dirty||state.submitted||!state.hash} onClick={async()=>{
       setBusy(true);
       try{
-        const form=new FormData();
-        if(state.scheduled&&card.current){
-          const {renderCardPages}=await import("@/lib/card-export");
-          const images=await renderCardPages(card.current);
-          if(images.length<=10&&images.reduce((n,image)=>n+image.length,0)<=4000000){
-            for(const image of images)form.append("page",new Blob([image],{type:"image/png"}),"page.png");
-          }
-        }
-        setMessage(await submitReport(date,end,state.hash,form));
+        setMessage(await submitReport(date,end,state.hash));
       }
       catch{setMessage("Could not confirm submission. Refresh to check.")}
       finally{setBusy(false)}

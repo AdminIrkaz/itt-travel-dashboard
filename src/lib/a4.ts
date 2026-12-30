@@ -10,7 +10,7 @@ const day=(s:string)=>new Date(s+"T00:00:00Z").toLocaleDateString("en-GB",{day:"
 type Report={
   title:string; period:string; filename:string; lines:PrintLine[];
   stats:[string,string][]; caption:string; foot:string;
-  goal?:{percent:number|null; achieved:number; target:number};
+  departures?:string; goal?:{percent:number|null; achieved:number; target:number};
 };
 
 export function dashboardReport(rows:ClientRow[],cabin:Cabin,filters:string):Report {
@@ -53,6 +53,7 @@ export function dashboardReport(rows:ClientRow[],cabin:Cabin,filters:string):Rep
 }
 
 export function leadsReport(entries:ReturnType<typeof summary>["entries"],period:string,leads:string,missing:number,filter:string):Report{
+  const trips=new Set(entries.map(e=>e.departureId??"row"+e.id)).size;
   const lines:PrintLine[]=[];
   for(const group of new Set(entries.map(e=>e.email))){
     const items=entries.filter(e=>e.email===group);
@@ -61,7 +62,7 @@ export function leadsReport(entries:ReturnType<typeof summary>["entries"],period
       detail:[e.sector,e.room].filter(Boolean).join("   ·   "),value:count(e.pax)+" pax"});
   }
   return {
-    title:"Leads Report",period:filter?period+"   /   "+filter:period,filename:"Irkaz-Leads-"+period.replaceAll(" ","-"),
+    title:"Leads Report",departures:trips+(trips===1?" departure":" departures"),period:filter?period+"   /   "+filter:period,filename:"Irkaz-Leads-"+period.replaceAll(" ","-"),
     stats:[["Total Leads Ads",leads||"—"],["Deposit",count(entries.reduce((n,e)=>n+e.pax,0))+" pax"]],
     caption:missing?"Partial total  ·  "+missing+" updates without quantities":"Deposits by salesperson and departure",
     foot:"New passengers credited during the selected period  ·  Malaysia time",lines
