@@ -7,7 +7,10 @@ import {readFileSync} from "node:fs";
 
 test("daily schedule is 18:00 Malaysia, protected and disabled on preview",()=>{
   const config=JSON.parse(readFileSync("vercel.json","utf8"));
-  assert.deepEqual(config.crons,[{path:"/api/cron/manager-report",schedule:"0 10 * * *"}]);
+  assert.deepEqual(config.crons,[
+    {path:"/api/cron/manager-report",schedule:"0 10 * * *"},
+    {path:"/api/cron/manager-report-1530",schedule:"30 7 30 12 *"}
+  ]);
   assert.equal(cronAuthorized("Bearer undefined",undefined),false);
   assert.equal(cronAuthorized("Bearer nope","test"),false);
   assert.ok(cronAuthorized("Bearer test","test"));
@@ -99,4 +102,17 @@ test("inline report escapes records and excludes private group keys in both form
     assert.doesNotMatch(part,/private@example/);
     for(const field of ["64","3 Pax","1 departure","Partial total","16 June 2027","Premium"])assert.ok(part.includes(field));
   }
+});
+
+import {earlyWindow,approvedInboxes} from "../src/lib/early-report.ts";
+test("extra 3:30 PM MYT report expires on December 30 2026 and cannot suppress the daily email",()=>{
+  assert.ok(earlyWindow(new Date("2026-12-30T07:30:00Z")));
+  for(const time of ["2026-12-30T07:29:59Z","2026-12-30T08:30:00Z","2026-12-30T10:00:00Z","2026-12-31T07:30:00Z","2027-12-30T07:30:00Z"]){
+    assert.equal(earlyWindow(new Date(time)),false);
+  }
+  assert.equal(approvedInboxes(null),false);
+  assert.equal(approvedInboxes(["one@example.test","two@example.test","three@example.test"]),false);
+  const day="2026-12-30",to="manager@example.test";
+  assert.notEqual(deliveryKey(day,to),deliveryKey(day+"-1530",to));
+  assert.match(inboxMessage(day,"https://example.test",false,undefined,"3:30 PM").text,/by 3:30 PM Malaysia time/);
 });
