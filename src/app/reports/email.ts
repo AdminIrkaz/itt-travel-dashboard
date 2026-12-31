@@ -4,6 +4,7 @@ import {reportName} from "@/lib/management";
 import {getUser} from "@/lib/auth";
 import {dailyTotal} from "@/lib/daily";
 import {leadsReport} from "@/lib/a4";
+import {salesReportSubject} from "@/lib/manager-delivery";
 import {reportEmail} from "@/lib/report-email";
 import {loadReport} from "./load";
 import {createHash} from "node:crypto";
@@ -23,7 +24,7 @@ export async function emailManager(date:string,end:string,filter:string,expected
   const id=createHash("sha256").update(JSON.stringify([to,from,report])).digest("hex");
   const res=await fetch("https://api.resend.com/emails",{method:"POST",
     headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":id},
-    body:JSON.stringify({from,to:[to],subject:"Irkaz Leads Report · "+period,
+    body:JSON.stringify({from,to:[to],subject:salesReportSubject,
       ...reportEmail(report,"https://"+process.env.VERCEL_PROJECT_PRODUCTION_URL)}),signal:AbortSignal.timeout(15000)});
   return res.ok?"Accepted for delivery to the manager.":"Email provider rejected the request.";
 }

@@ -24,7 +24,7 @@ export async function submitReport(date:string,end:string,expected:string){
     const latest=await tx.auditLog.findFirst({where:{action:"REPORT_SUBMITTED",detail:{path:["period"],equals:period}},orderBy:{id:"desc"}});
     if((latest?.detail as {hash?:string}|null)?.hash===hash)return;
     await tx.auditLog.create({data:{actorEmail:user.email,action:"REPORT_SUBMITTED",
-      detail:{period,hash,snapshot:JSON.parse(JSON.stringify(snapshot)),message:"Combined Leads Report · "+date+" – "+end}}});
+      detail:{period,hash,snapshot:JSON.parse(JSON.stringify(snapshot)),message:"Combined Sales Report · "+date+" – "+end}}});
   },{isolationLevel:"ReadCommitted"});
   revalidatePath("/reports");
   if(scheduled)return "Submitted for 6 PM delivery.";

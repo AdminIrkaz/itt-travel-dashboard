@@ -1,4 +1,4 @@
-# Leads Report import
+# Sales Report import
 
 The feature/leads-import Vercel Preview is an isolated browser demo at /reports. Import first. Dummy accounts follow the descending assignment counts. Only recipient names, counts are stored locally. Use synthetic data on shared machines.
 
@@ -16,12 +16,12 @@ Email manager previews the selected report as an inline HTML email. Preview cann
 
 ## Staff log and manager report
 
-Use /reports?view=log for the daily CSV and lock status. The staff log has no PDF or email action. Staff see their own count and importers see the full assignment list. Set LEADS_MANAGERS to a comma-separated list of authorised manager account emails. Signed-in staff open their own leads and deposits at /reports. Only managers can view team totals and export the manager report. The destination LEADS_MANAGER_EMAIL is separate from access permissions.
+Use /reports?view=log for the daily CSV and lock status. The staff log has no PDF or email action. Staff see their own count and importers see the full assignment list. Set LEADS_MANAGERS to a comma-separated list of authorised manager account emails. Signed-in staff open their own leads and Umrah registrations at /reports. Only managers can view team totals and export the manager report. The destination LEADS_MANAGER_EMAIL is separate from access permissions.
 
-The isolated preview allows both views. The manager report starts with fictional staff and three sample departures. After a CSV import, the preview assigns fictional deposits to the first recipients for illustration. Never use those figures for performance evaluation.
+The isolated preview allows both views. The manager report starts with fictional staff and three sample departures. After a CSV import, the preview assigns fictional Umrah registrations to the first recipients for illustration. Never use those figures for performance evaluation.
 
 On staging only, the designated test uploader can submit without a separate admin role. Unmapped rows on staging count under an unlinked CSV name and do not appear as a personal credit. Set LEADS_STAFF_MAP before importing for personal credit. Production still requires explicit importer permissions and complete mapping.
 
 ## Combined submission
 
-The designated staging uploader also has manager access on staging. Import the daily file in Staff log, then open Manager report. Select All staff and apply the date range. Submit report records one combined snapshot and the signed-in submitter. Managers can review the latest submitted report for the same period. Changed data can be submitted as a new revision. Submission does not send email or grant individual staff management access.
+The designated staging uploader also has manager access on staging. Import the daily file in Staff log, then open Sales Report. Select All staff and apply the date range. Submit report records one combined snapshot and the signed-in submitter. Managers can review the latest submitted report for the same period. Changed data can be submitted as a new revision. Submission does not send email or grant individual staff management access.
