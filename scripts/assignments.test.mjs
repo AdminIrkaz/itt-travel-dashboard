@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {scan,combine,directory,match,malaysiaDay} from "../src/lib/assignments.ts";
+import {scan,combine,directory,prepareImport,malaysiaDay} from "../src/lib/assignments.ts";
 import {dailyTotal} from "../src/lib/daily.ts";
 const header="Timestamp,Conversation ID,Contact ID,Contact Name,Previous Assignee,Assigned To,Source,Assigned By";
 test("count assignment rows, including repeated contacts, from column F only",()=>{
@@ -11,8 +11,8 @@ test("count assignment rows, including repeated contacts, from column F only",()
 });
 test("unknown names cannot be credited and aliases map to one account",()=>{
  const map=directory('{"Ali":"A@example.test","A B":"a@example.test"}');
- assert.throws(()=>match([{name:"Sam",leads:1}],map));
- assert.deepEqual(match([{name:"ali",leads:2},{name:"a b",leads:1}],map),[{email:"a@example.test",leads:3}]);
+ assert.throws(()=>prepareImport([{name:"Sam",leads:1}],map));
+ assert.deepEqual(prepareImport([{name:"ali",leads:2},{name:"a b",leads:1}],map).items,[{email:"a@example.test",leads:3}]);
 });
 test("assignment credit belongs to recipients and old call records are ignored",()=>{
  const day="2026-12-22";
@@ -37,6 +37,30 @@ test("staging access is distinct from production and other previews",()=>{
 test("unlinked staging recipients are counted without crediting a staff login",()=>{
  const counts=[{name:"A",leads:3},{name:"B",leads:7}];
  const map=new Map([["a","staff@example.test"]]);
- assert.throws(()=>match(counts,map));
- assert.deepEqual(match(counts,map,true),[{email:"staff@example.test",leads:3},{email:"unlinked: b",leads:7}]);
+ assert.throws(()=>prepareImport(counts,map));
+ assert.deepEqual(prepareImport(counts,map,true).items,[{email:"staff@example.test",leads:3},{email:"unlinked: b",leads:7}]);
+});
+test("Ops exclusions are explicit, grouped by recipient and kept out of report totals",()=>{
+ const staff=directory('{"Ali":"a@example.test","Sam":"manager@example.test"}');
+ const csv=[header,",,,,Ops,Ali,x,y",",,,,,Bo,x,y",",,,,,BO,x,y",",,,,,Sam,x,y",",,,,,Ali,x,y"].join("\n");
+ const {counts}=scan(csv);
+ assert.throws(()=>prepareImport(counts,staff));
+ const reviewed=counts.map(row=>({...row,ops:row.name==="Bo"}));
+ for(const staging of [false,true]){
+   const detail={...prepareImport(reviewed,staff,staging),day:"2026-12-31"};
+   assert.equal(detail.excludedOps,2);
+   assert.deepEqual(detail.items,[{email:"a@example.test",leads:2},{email:"manager@example.test",leads:1}]);
+   const daily=combine([{actorEmail:"uploader",action:"LEADS_IMPORT",detail}]);
+   assert.equal(dailyTotal(daily,"").leads,"3");
+ }
+});
+test("Ops cannot hide mapped salespeople, bypass a missing sales mapping or lock an empty day",()=>{
+ const map=directory('{"Sam":"sam@example.test"}');
+ const sales={name:"Sam",leads:2},ops={name:"Bo",leads:3,ops:true};
+ assert.throws(()=>prepareImport([sales,ops,{name:"Other",leads:1}],map),/mappings/);
+ for(const staging of [true,false]){
+   assert.throws(()=>prepareImport([ops],map,staging),/No sales/);
+   assert.throws(()=>prepareImport([sales,{name:" SAM ",leads:1,ops:true}],map,staging),/Mapped sales/);
+   assert.throws(()=>prepareImport([sales,{...ops,leads:-1}],map,staging),/Invalid lead/);
+ }
 });
