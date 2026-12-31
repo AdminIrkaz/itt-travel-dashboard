@@ -43,7 +43,11 @@
 .dailyEditor input[type=file]{padding:9px;width:100%;margin:12px 0}
 .dailyEditor button:disabled{opacity:.5;cursor:default}
 .leadRow{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px 0;border-bottom:1px solid #dae6df;overflow-wrap:anywhere}
-.dailyEditor .leadRow:last-of-type{margin-bottom:15px}
+.dailyEditor .leadRow>span{flex:1;min-width:0}
+.dailyEditor .opsChoice{display:flex;flex-basis:100%;align-items:center;gap:8px;cursor:pointer;min-height:32px;color:var(--blue)}
+.dailyEditor .opsChoice input{width:18px;height:18px;margin:0;accent-color:var(--blue)}
+.dailyEditor .importReview{margin:14px 0;background:var(--pale);padding:12px;border-radius:10px}
+.dailyEditor .importReview p{margin-top:4px}
 .dailyEditor,.salesReport form{overflow-wrap:anywhere}
 .emailPanel{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:white;overflow-wrap:anywhere;max-width:320px}.emailPanel a{color:#00543f}.salesReport button:disabled{opacity:.55;cursor:default}.dailyEditor h3{margin:4px 0 12px}
 

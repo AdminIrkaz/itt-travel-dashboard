@@ -1,15 +1,24 @@
 "use client";
 import {useState} from "react";
-import {normalize,scan,type Counts} from "@/lib/assignments";
+import {normalize,scan,type ImportCounts} from "@/lib/assignments";
 
 export default function DailyForm({unlinked,day,staff,importer,save,demo}:{
  unlinked:boolean;day:string;staff:Record<string,string>|null;importer:string;
- save:(input:{counts:Counts})=>Promise<string>;demo:boolean
+ save:(input:{counts:ImportCounts})=>Promise<string>;demo:boolean
 }){
  const [error,show]=useState(""),[busy,setBusy]=useState(false);
- const [batch,setBatch]=useState<ReturnType<typeof scan>>();
+ const [batch,setBatch]=useState<{counts:ImportCounts;skipped:number}>();
  const [loading,read]=useState(false);
  const email=(name:string,i:number)=>(staff&&Object.hasOwn(staff,normalize(name))?staff[normalize(name)]:null)??(demo?"agent"+(i+1)+"@example.test":"");
+ const rows=batch?.counts??[];
+ const included=rows.filter(row=>!row.ops);
+ const total=included.reduce((sum,row)=>sum+row.leads,0);
+ const excluded=rows.reduce((sum,row)=>sum+(row.ops?row.leads:0),0);
+ const unresolved=!unlinked&&rows.some((r,i)=>!r.ops&&!email(r.name,i));
+ function toggleOps(name:string,ops:boolean){
+   show("");
+   setBatch(current=>current&&{...current,counts:current.counts.map(row=>row.name===name?{...row,ops}:row)});
+ }
  async function submit(input:Parameters<typeof save>[0]){
    setBusy(true);show("");
    try{const error=await save(input);show(error);if(!error){setBatch(undefined)}}
@@ -20,7 +29,7 @@ export default function DailyForm({unlinked,day,staff,importer,save,demo}:{
    <h3>Import CSV</h3>
    {    importer?<strong>CSV locked · Imported by {importer} · {day}</strong>:!staff?<p>Only authorised importers can upload assignments.</p>:
     <div>
-     <p>Choose the complete export for {day}. Each nonblank row in column F (Assigned To) counts once, including reassignments. File dates are ignored.</p>
+     <p>Choose the complete export for {day}. Each sales assignment in column F (Assigned To) counts once, including reassignments. File dates are ignored.</p>
      <input type="file" aria-label="Assignment CSV" accept=".csv,text/csv" disabled={busy||loading} onChange={async e=>{
        const file=e.target.files?.[0];setBatch(undefined);show("");
        if(!file)return;
@@ -31,9 +40,24 @@ export default function DailyForm({unlinked,day,staff,importer,save,demo}:{
        }catch(err){show((err as Error).message)}finally{read(false)}
      }}/>
      {batch&&<>
-       <h3>{batch.counts.reduce((n,r)=>n+r.leads,0)} assignments · {batch.counts.length} recipients · {batch.skipped} blank</h3>
-       {batch.counts.map(({name,leads},i)=><div className="leadRow" key={name}><span>{name}<small>{email(name,i)||(unlinked?"Unlinked · counted under CSV name only":"Unmapped · check deployment settings")}</small></span><b>{leads} leads</b></div>)}
-       <button disabled={busy||!unlinked&&batch.counts.some((r,i)=>!email(r.name,i))} onClick={()=>submit({counts:batch.counts})}>Import & lock for {day}</button>
+       {rows.map(({name,leads,ops},i)=>{
+         const account=email(name,i);
+         return <div className="leadRow" key={name}>
+           <span>{name}<small>{account||(ops?"Ops · excluded":unlinked?"Unlinked · counted under CSV name only":"No sales account linked")}</small></span>
+           <b>{leads} {leads===1?"lead":"leads"}</b>
+           {!account&&<label className="opsChoice">
+             <input type="checkbox" aria-label={"Exclude "+name+" as Ops"} checked={!!ops} disabled={busy}
+               onChange={e=>toggleOps(name,e.target.checked)}/>Exclude as Ops
+           </label>}
+         </div>;
+       })}
+       <div className="importReview" aria-live="polite">
+         <strong>{total} sales assignments · {included.length} recipients</strong>
+         <p>{excluded} Ops assignments excluded · {batch.skipped} blank</p>
+         {!total?<p>No sales assignments to import. The day is still open.</p>:
+           unresolved&&<p>Mark only Operations staff as Ops. For any missing salesperson, ask your administrator to link their account before importing.</p>}
+       </div>
+       <button disabled={busy||!total||unresolved} onClick={()=>submit({counts:batch.counts})}>Import &amp; lock for {day}</button>
      </>}
     </div>}
    <p role="status">{busy?"Saving…":error}</p>
