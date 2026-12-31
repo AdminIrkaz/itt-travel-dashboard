@@ -1,6 +1,6 @@
 .salesReport{max-width:1050px;margin:auto;padding:32px clamp(14px,3vw,46px)}
 .salesReport :is(h1,h2,p){margin:0}
-.salesReport header,.salesReport form,.salesReport .deposit,.salesReport .tripLine{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.salesReport header,.salesReport form,.salesReport .registration,.salesReport .tripLine{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .salesReport>header,.salesReport form{flex-wrap:wrap}
 .salesReport p,.salesReport small{color:var(--muted);font-size:13px;font-weight:450;display:block}
 .salesReport form,.salesReport article{background:white;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow);margin-top:22px}
@@ -18,9 +18,10 @@
 .salesReport img{width:74px}
 
 .salesReport article p{margin:8px 0}
-.salesReport .deposit{background:linear-gradient(115deg,#005337 56%,#946705 56%,#b08218);color:white;padding:16px 6%;margin:22px 0;border-radius:14px;font-size:21px;font-weight:700}
-.salesReport .deposit b{font-size:var(--title)}
-.salesReport .deposit small{color:#e2f4e8}
+.salesReport .registration{background:linear-gradient(115deg,#005337 56%,#946705 56%,#b08218);color:white;padding:16px 6%;margin:22px 0;border-radius:14px;font-size:21px;font-weight:700}
+.salesReport .registration>div{max-width:52%}
+.salesReport .registration b{font-size:var(--title);white-space:nowrap}
+.salesReport .registration small{color:#e2f4e8}
 .staffSales{margin-top:16px;border:1px solid #dec792;border-radius:14px;overflow:hidden}
 .staffSales header{background:#fafaf3;font-size:17px;font-weight:700;padding:15px 18px;break-after:avoid}
 .staffSales header div,.tripLine div{flex:1;overflow-wrap:anywhere;min-width:0}
@@ -32,7 +33,7 @@
 .reportTools{display:flex;flex-wrap:wrap;gap:8px}
 .salesReport .reportTools button:last-child{color:var(--blue);background:white;border:1px solid var(--line)}
 @page{size:A4 portrait;margin:12mm}
-@media print{.salesReport article,.salesReport{max-width:none}.salesReport input{appearance:textfield}.salesReport .deposit{break-inside:avoid}}
+@media print{.salesReport article,.salesReport{max-width:none}.salesReport input{appearance:textfield}.salesReport .registration{break-inside:avoid}}
 .dailyEditor{background:#edf5f0;padding:14px 18px;border-radius:12px;flex:1}
 .dailyEditor{margin-top:16px}
 .dailyEditor p{flex-basis:100%}
@@ -48,7 +49,7 @@
 
 .salesReport .leadTotal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#edf5f0;color:#063d30;padding:16px 6%;border-radius:14px;font-weight:700;font-size:clamp(16px,3vw,21px)}
 .salesReport .leadTotal strong{font-size:var(--title,22px);font-variant-numeric:tabular-nums}
-.salesReport .leadTotal+.deposit{margin-top:12px}
+.salesReport .leadTotal+.registration{margin-top:12px}
 
 .salesReport{max-width:calc(790px + 2 * clamp(14px,3vw,46px))}
 .salesReport .reportTools{align-items:center}
@@ -65,8 +66,8 @@
  .salesReport .reportTools{width:100%;gap:8px}
  .salesReport .reportTools>div{flex-basis:100%}
  .salesReport .reportTools>div>button,.salesReport .emailPanel{width:100%;max-width:none}
- .salesReport .deposit,.salesReport .leadTotal{font-size:17px;padding:14px 5%}
- .salesReport .deposit b,.salesReport .leadTotal strong{font-size:20px}
+ .salesReport .registration,.salesReport .leadTotal{font-size:17px;padding:14px 5%}
+ .salesReport .registration b,.salesReport .leadTotal strong{font-size:20px}
  .salesReport .tripLine div{min-width:0;overflow-wrap:anywhere}
 }
 .crm.salesReport.cardExport{width:846px;max-width:none;height:1197px;min-height:0;padding:14px 28px;margin:0;--title:29px;background:#f4f7f5}
@@ -74,8 +75,8 @@
 .cardExport article img{width:74px}
 .cardExport .staffSales header{font-size:17px;gap:14px;padding:15px 18px}
 .cardExport article .tripLine{gap:14px;padding:13px 18px}
-.cardExport article :is(.leadTotal,.deposit){padding:16px 6%;font-size:21px}
-.cardExport article .leadTotal strong,.cardExport article .deposit b{font-size:29px}
+.cardExport article :is(.leadTotal,.registration){padding:16px 6%;font-size:21px}
+.cardExport article .leadTotal strong,.cardExport article .registration b{font-size:29px}
 .submitReport{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-top:16px}.submitReport p:empty{display:none}@media print{.submitReport{display:none}}
 .salesReport dialog{width:min(880px,96vw);max-width:96vw;padding:0;border:none;border-radius:16px;margin:auto}
 .salesReport dialog::backdrop{background:#062d2580}

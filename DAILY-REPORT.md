@@ -33,7 +33,7 @@ LEADS_DAILY_ENABLED=false
 - Verify both managers in Supabase Auth. Either corporate domain can supply managers. CSV import is a separate permission.
 - With both domains configured, authenticated irkaztravel.com staff can sign in. An irkaz.com account requires manager access or individual approval via APPROVED_STAFF_EMAILS or ALLOWED_EMAILS. Keep existing ALLOWED_EMAILS restrictions and add any missing authorised users there, including managers. A populated list restricts both domains. Check ACHIEVED_STAFF_EMAILS separately for salesperson attribution.
 - The plural setting replaces ALLOWED_EMAIL_DOMAIN. Without it, the legacy settings still apply. Review existing irkaz.com staff before switching. Do not change account addresses or historical assignments automatically.
-- Staging keeps email sending and webhook ingestion disabled. Check Leads Report → Email activity with a manager, then check that a staff user cannot open /reports/mail.
+- Staging keeps email sending and webhook ingestion disabled. Check Sales Report → Email activity with a manager, then check that a staff user cannot open /reports/mail.
 
 ### Production checklist after release approval
 

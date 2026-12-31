@@ -56,7 +56,7 @@ export default function Report({submission,unlinked=false,delivery=false,manager
   people.forEach((email,i)=>names.set(email,reportName(names.get(email),i)));
   if(log)return <main className="salesReport">
     <header><div><h1 className="reportHeading">Staff log</h1><p>{format(today)} · Malaysia time</p></div>
-      <a href="/reports">{manager?"Manager report":"My leads report"} →</a></header>
+      <a href="/reports">Sales Report →</a></header>
     {demo&&<p>Preview · Your CSV stays in this browser.</p>}
     <DailyForm unlinked={unlinked} day={today} staff={staff} importer={imported?.actorEmail||importer} save={save} demo={demo}/>
     {daily.length>0&&<article><h2>Assigned leads</h2>{daily.map(r=><div className="leadRow" key={r.email}>
@@ -71,15 +71,15 @@ export default function Report({submission,unlinked=false,delivery=false,manager
   const report=leadsReport(entries,(demo?"SAMPLE · ":"")+(date===end?date:date+" to "+end),leads,
     missing,names.get(filter)||"");
   return <main className="salesReport">
-    <header><div><h1 className="reportHeading">Leads Report</h1>
-      <p>{manager?"Manager report":"My leads and deposits"} · Malaysia time</p></div>
+    <header><div><h1 className="reportHeading">{report.title}</h1>
+      <p>{manager?"Manager report":"My leads and Umrah registrations"} · Malaysia time</p></div>
       <div className="reportTools">
         <a href="/reports?view=log">Staff log</a>
         {manager&&!demo&&<a href="/reports/mail">Email activity</a>}
         {manager&&<><PngButton card={card} build={()=>report}/>
         <ManagerEmail key={JSON.stringify([filter,report,labels])} demo={!delivery||!!submission?.viewing} report={report} date={date} end={end} filter={filter}/></>}
       </div></header>
-    {demo&&<p className="sampleNotice">Sample departures and deposits · {imported?"Imported leads":"Sample leads"} · Email disabled</p>}
+    {demo&&<p className="sampleNotice">Sample departures and Umrah registrations · {imported?"Imported leads":"Sample leads"} · Email disabled</p>}
     <form onSubmit={e=>{if(demo)e.preventDefault()}}>
       {!demo&&<>
       <label>From<input name="date" required type="date" value={start} onChange={e=>{
@@ -98,11 +98,11 @@ export default function Report({submission,unlinked=false,delivery=false,manager
     {submission&&filter&&<p>Select All staff to submit the combined report.</p>}
     <article ref={card}>
       <header><img src="/irkaz-logo.png" alt="Irkaz Travel & Tours"/>
-        <div><h2>Leads Report</h2>{format(date)}{date!==end && " – "+format(end)}</div>
+        <div><h2>{report.title}</h2>{format(date)}{date!==end && " – "+format(end)}</div>
       </header>
       <div className="leadTotal"><span>Total Leads Ads</span><strong>{leads}</strong></div>
       {!manager&&leads==="—"&&<p>No leads recorded for your account in this period.</p>}
-      <div className="deposit"><div>Deposit<small>{trips} {trips===1?"departure":"departures"}</small></div><b>{total} Pax</b></div>
+      <div className="registration"><div>{report.stats[1][0]}<small>{trips} {trips===1?"departure":"departures"}</small></div><b>{total} Pax</b></div>
       {!!missing && <p role="status">Partial total · {missing} earlier updates have no recorded quantity.</p>}
       {!entries.length && <p>No itemised sales for these dates. Try a wider date range.</p>}
       {visible.map(email=>{
