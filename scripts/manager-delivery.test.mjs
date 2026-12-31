@@ -48,6 +48,7 @@ test("only submitted reports carry inline HTML, with a secure link fallback",()=
   assert.match(missing.subject,/Missing/);
   assert.equal(missing.attachments,undefined);
   const submitted=dailyMessage(...args,true,{html:"dummy",text:"summary"});
+  assert.equal(submitted.subject,"Irkaz Sales Report");
   assert.equal(submitted.html,"dummy");
   assert.match(submitted.text,/view=submitted/);
   assert.equal(dailyMessage(...args,true).attachments,undefined);
@@ -69,6 +70,7 @@ test("distribution mode sends inline HTML or an explicit exception",()=>{
  const args=["2027-01-04","https://example.test"];
  assert.equal(inboxMessage(...args,true,{html:"body",text:"summary"}).html,"body");
  assert.match(inboxMessage(...args,true).subject,/unavailable/);
+ assert.match(inboxMessage(...args,false).subject,/^Irkaz Sales Report · Missing submission/);
  assert.match(inboxMessage(...args,false).text,/Manager-only link/);
 });
 
@@ -84,6 +86,7 @@ test("outbound delivery retains the webhook ID without inbound configuration",as
       return Response.json({id:"delivery-1"});
     });
   assert.equal("reply_to" in message,false);
+  assert.equal(message.subject,"Irkaz Sales Report");
   assert.equal(message.html,"sample-html");
   assert.equal(message.attachments,undefined);
   assert.deepEqual(receipt,{providerId:"delivery-1"});
@@ -91,8 +94,8 @@ test("outbound delivery retains the webhook ID without inbound configuration",as
 
 import {reportEmail} from "../src/lib/report-email.ts";
 test("inline report escapes records and excludes private group keys in both formats",()=>{
-  const body=reportEmail({title:"Leads Report",period:"2027-01-04",caption:"Partial total",foot:"Malaysia time",
-    stats:[["Total Leads Ads","64"],["Deposit","3 pax"]],departures:"1 departure",
+  const body=reportEmail({title:"Sales Report",period:"2027-01-04",caption:"Partial total",foot:"Malaysia time",
+    stats:[["Total Leads Ads","64"],["Umrah Registration","3 pax"]],departures:"1 departure",
     lines:[{heading:true,group:"private@example.test",label:"A & B <img>",value:"3 pax"},
       {label:"16 June 2027",detail:"Premium · Triple",value:"3 pax"}]},"https://demo.example");
   assert.ok(body.html.includes("https://demo.example/irkaz-logo.png"));
@@ -100,7 +103,7 @@ test("inline report escapes records and excludes private group keys in both form
   assert.match(body.html,/A &amp; B &lt;img&gt;/);
   for(const part of [body.html,body.text]){
     assert.doesNotMatch(part,/private@example/);
-    for(const field of ["64","3 Pax","1 departure","Partial total","16 June 2027","Premium"])assert.ok(part.includes(field));
+    for(const field of ["Sales Report","Umrah Registration","64","3 Pax","1 departure","Partial total","16 June 2027","Premium"])assert.ok(part.includes(field));
   }
 });
 

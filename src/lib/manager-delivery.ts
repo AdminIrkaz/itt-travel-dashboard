@@ -1,5 +1,7 @@
 import {createHash,createHmac,timingSafeEqual} from "node:crypto";
 
+export const salesReportSubject="Irkaz Sales Report";
+
 export function cronAuthorized(header:string|null,secret:string|undefined){
   if(!secret||!header)return false;
   const expected=Buffer.from("Bearer "+secret);
@@ -26,15 +28,15 @@ export function reportInboxes(raw:string|undefined){
 
 export function inboxMessage(day:string,origin:string,submitted:boolean,content?:{html:string;text:string},cutoff="6 PM"):DailyMessage{
   if(!submitted)return {
-    subject:"Missing Leads Report · "+day,
+    subject:salesReportSubject+" · Missing submission · "+day,
     text:"No combined report was submitted by "+cutoff+" Malaysia time. Please follow up with the lead manager.\nManager-only link to forward: "+origin+"/reports?date="+day
   };
   if(!content)return {
-    subject:"Leads Report unavailable · "+day,
+    subject:salesReportSubject+" · Report unavailable · "+day,
     text:"The report was submitted, but the report details are unavailable. Please request a copy from the lead manager."
   };
   return {
-    subject:"Irkaz Leads Report · "+day,
+    subject:salesReportSubject,
     ...content
   };
 }
@@ -74,11 +76,11 @@ export async function sendDaily(day:string,to:string,message:DailyMessage,config
 export function dailyMessage(day:string,origin:string,submitted:boolean,content?:{html:string;text:string}):DailyMessage{
   const link=origin+"/reports?date="+day+"&end="+day+(submitted?"&view=submitted":"");
   if(!submitted)return {
-    subject:"Missing Leads Report · "+day,
+    subject:salesReportSubject+" · Missing submission · "+day,
     text:"No combined report was submitted by 6 PM Malaysia time. Please follow up with the importer.\n"+link
   };
   return {
-    subject:"Irkaz Leads Report · "+day,
+    subject:salesReportSubject,
     html:content?.html,
     text:(content?.text??"Combined report submitted by 6 PM Malaysia time.")+"\n"+link
   };

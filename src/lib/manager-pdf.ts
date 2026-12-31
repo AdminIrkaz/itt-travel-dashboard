@@ -6,7 +6,7 @@ export type ManagerReport=ReturnType<typeof leadsReport>;
 export async function managerPdf(images:Uint8Array[]){
   if(!images.length)throw Error("Missing report pages");
   const doc=await PDFDocument.create();
-  doc.setTitle("Irkaz Leads Report");
+  doc.setTitle("Irkaz Sales Report");
   for(const bytes of images){
     const image=await doc.embedPng(bytes);
     const page=doc.addPage(PageSizes.A4);
