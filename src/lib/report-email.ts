@@ -8,8 +8,8 @@ const formatter=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",yea
 export function reportEmail(report:ManagerReport,origin:string){
   const esc=escapeHtml;
   const period=report.period.replace(/\d{4}-\d{2}-\d{2}/g,date=>formatter.format(new Date(date+"T00:00:00Z"))).replace(" to "," – ");
-  const leads=report.stats[0][1],deposit=report.stats[1][1].replace(/ pax$/i," Pax");
-  const text=[report.title,period,"Total Leads Ads · "+leads,["Deposit",deposit,report.departures].filter(Boolean).join(" · ")];
+  const leads=report.stats[0][1],registrations=report.stats[1][1].replace(/ pax$/i," Pax");
+  const text=[report.title,period,"Total Leads Ads · "+leads,[report.stats[1][0],registrations,report.departures].filter(Boolean).join(" · ")];
   const notice=[report.caption.startsWith("Partial")?report.caption:"",!report.lines.length?"No itemised sales for these dates.":""].filter(Boolean).join(" ");
   if(notice)text.push(notice);
   const cards:string[][]=[];
@@ -32,9 +32,9 @@ export function reportEmail(report:ManagerReport,origin:string){
   <table ${table} style="background:#edf5f0;border-radius:14px;color:#063d30"><tr>
   <td class="total" style="padding:16px 0 16px 6%;font:bold 21px Arial">Total Leads Ads</td>
   <td class="number" align="right" style="padding:16px 6% 16px 0;font:bold 29px Arial">${esc(leads)}</td></tr></table>
-  <table ${table} style="margin:12px 0 22px;background-color:#005337;background-image:linear-gradient(115deg,#005337 56%,#946705 56%,#b08218);border-radius:14px;color:white"><tr>
-  <td class="total" style="padding:16px 0 16px 6%;font:bold 21px Arial">Deposit<br><span style="font:13px Arial;color:#e2f4e8">${esc(report.departures??"")}</span></td>
-  <td class="number" align="right" style="padding:16px 6% 16px 0;font:bold 29px Arial">${esc(deposit)}</td></tr></table>
+  <table ${table} style="table-layout:fixed;margin:12px 0 22px;background-color:#005337;background-image:linear-gradient(115deg,#005337 56%,#946705 56%,#b08218);border-radius:14px;color:white"><tr>
+  <td class="total" width="52%" style="padding:16px 0 16px 6%;font:bold 21px Arial">${esc(report.stats[1][0])}<br><span style="font:13px Arial;color:#e2f4e8">${esc(report.departures??"")}</span></td>
+  <td class="number" align="right" style="padding:16px 6% 16px 0;font:bold 29px Arial">${esc(registrations)}</td></tr></table>
   ${notice?`<p>${esc(notice)}</p>`:""}
   ${cards.map(rows=>`<table ${table} style="margin-top:16px;border:1px solid #dec792;border-radius:14px;overflow:hidden;color:#103d34">${rows.join("")}</table>`).join("")}
   </td></tr></table></body></html>`;

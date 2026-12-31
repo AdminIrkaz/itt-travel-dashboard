@@ -37,8 +37,8 @@ export default async function MailActivity({searchParams}:{searchParams:Promise<
   return <div className="crm"><Sidebar email={user.email} report/>
     <main className="salesReport">
       <header><div><h1 className="reportHeading">Email activity</h1>
-        <p>Daily Leads Reports · Latest 100 events · Malaysia time</p></div>
-        <a href="/reports">Back to Leads Report</a></header>
+        <p>Daily Sales Reports · Latest 100 events · Malaysia time</p></div>
+        <a href="/reports">Back to Sales Report</a></header>
       {body&&<article><h2>Reply from {selected?.detail.email}</h2>
         <div style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{body}</div>
         <a href="/reports/mail">Close reply</a></article>}
@@ -48,7 +48,7 @@ export default async function MailActivity({searchParams}:{searchParams:Promise<
           const type=d.type??"accepted";
           return <div className="tripLine" key={id} style={{flexWrap:"wrap",overflowWrap:"anywhere"}}>
             <div><strong>{d.email??"Manager"}</strong>
-              <small>{d.day} · {d.submissionId===null?"Missing report reminder":"Leads Report"}</small></div>
+              <small>{d.day} · {d.submissionId===null?"Missing report reminder":"Sales Report"}</small></div>
             <div><strong>{labels[type]??type.charAt(0).toUpperCase()+type.slice(1)}</strong>
               <small>{new Date(d.at??createdAt).toLocaleString("en-GB",{timeZone:"Asia/Kuala_Lumpur"})}</small>
               {type==="received"&&<a href={"/reports/mail?reply="+id}>Read reply · {d.files??0} attachments</a>}</div>

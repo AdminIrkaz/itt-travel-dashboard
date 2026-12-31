@@ -14,7 +14,7 @@ test("sample report reconciles totals across three departures",()=>{
   assert.equal(result.total,11);
   assert.equal(new Set(result.entries.map(e=>e.departureId)).size,3);
 });
-test("sample deposits stay separate from imported lead totals",()=>{
+test("sample registrations stay separate from imported lead totals",()=>{
   const {daily,result}=sampleReport("2026-12-22",[{email:"a@example.test",name:"A",leads:5}]);
   assert.equal(daily.length,1);
   assert.equal(daily[0].leads,5);

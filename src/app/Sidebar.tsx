@@ -3,7 +3,7 @@ import "./crm.css";
 
 const links = [
   ["dashboard","Departures","M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"],
-  ["reports","Leads Report","M3 3v18h18 M8 16v-5 M13 16V5 M18 16V8"],
+  ["reports","Sales Report","M3 3v18h18 M8 16v-5 M13 16V5 M18 16V8"],
   ["deleted","Deleted trips","M3 6h18 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7"],
   ["profile","My profile","M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 8 0 0 1 16 0"],
   ["audit","Audit trail","M3 4v6h6 M3 10a9 9 0 1 1 1 7 M12 7v5l3 2"]

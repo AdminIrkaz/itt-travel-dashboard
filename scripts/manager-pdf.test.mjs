@@ -7,6 +7,7 @@ import sharp from "sharp";
 test("manager PDF keeps one A4 sheet per rendered card page",async()=>{
   const png=await sharp({create:{width:12,height:17,channels:3,background:"white"}}).png().toBuffer();
   const pdf=await PDFDocument.load(await managerPdf([png,png]));
+  assert.equal(pdf.getTitle(),"Irkaz Sales Report");
   assert.equal(pdf.getPageCount(),2);
   for(const page of pdf.getPages()){
     assert.deepEqual([page.getWidth(),page.getHeight()],PageSizes.A4);
