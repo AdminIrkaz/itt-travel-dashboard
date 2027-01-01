@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   if(request.nextUrl.pathname==="/api/webhooks/resend")return NextResponse.next();
   // This endpoint verifies the scheduler bearer token instead of a browser session.
   if(["/api/cron/manager-report","/api/cron/manager-report-1530"].includes(request.nextUrl.pathname))return NextResponse.next();
